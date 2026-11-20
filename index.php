@@ -11,8 +11,10 @@ if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'POST' &
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>H ♡ P E</title>
     <link rel="stylesheet" href="css/landing-page.css" />
-  </head>
-  <body>
+    <link rel="stylesheet" href="assets/css/global.css" />
+    <link rel="stylesheet" href="assets/css/landing.css" />
+</head>
+  <body class="landing-page">
     <nav class="navbar">
       <div class="nav-container">
         <a href="#home"><img src="images/hope-logo.png" alt="Logo" class="logo" /></a>
@@ -23,8 +25,8 @@ if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'POST' &
           <li><a href="#contact">Contact</a></li>
         </ul>
 
-        <h4 class="login"><a href="login.php">Login</a></h4>
-        <h4 class="signup"><a href="register.php">Sign Up</a></h4>
+        <h4 class="login"><a href="html/mental-health-login.php">Login</a></h4>
+        <h4 class="signup"><a href="html/mental-health-signup.php">Sign Up</a></h4>
       </div>
     </nav>
     <section class="home-section" id="home">
@@ -36,7 +38,7 @@ if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'POST' &
             Even in the quietest corners of your mind, every small step toward
             healing echoes across your entire life.
           </p>
-          <a href="register.php" class="hero-button">Get Started &nbsp; →</a>
+          <a href="html/mental-health-signup.php" class="hero-button">Get Started &nbsp; →</a>
         </div>
         <img src="images/side-background.png" alt="Mental Health" />
       </div>
@@ -78,21 +80,21 @@ if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'POST' &
       <h2>OUR SERVICES</h2>
       <div class="services-container">
         <div class="service-card">
-          <img style="border-radius: 10px;" src="images/assessment.jpg" alt="Assessment" />
+          <img class="service-image" src="images/assessment.jpg" alt="Assessment" />
           <h3>Psychological Assessment</h3>
           <p>
             Take standardized digital evaluations safely and confidentially to help identify needs, monitor progress, and guide personalized support plans.
           </p>
         </div>
         <div class="service-card">
-          <img style="border-radius: 10px;" src="images/support.jpg" alt="Support" />
+          <img class="service-image" src="images/support.jpg" alt="Support" />
           <h3>Mental Health Guidance & Support</h3>
           <p>
             Access structured wellness resources, interactive tools, and direct guidance channels to help you navigate life's challenges.
           </p>
         </div>
         <div class="service-card">
-          <img style="border-radius: 10px;" src="images/resources.jpg" alt="Resources" />
+          <img class="service-image" src="images/resources.jpg" alt="Resources" />
           <h3>Resource Management</h3>
           <p>
             Access to a curated selection of tools, articles, and community
@@ -132,9 +134,9 @@ if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'POST' &
           </div>
 
           <form class="contact-form" method="POST" action="#contact">
-            <h3 class="info-label" style="font-size: 19px; font-weight: bold; text-align: center;">MESSAGE US</h3>
+            <h3 class="info-label contact-heading">MESSAGE US</h3>
             <?php if ($contact_sent): ?>
-              <div style="background-color: #def7ec; color: #03543f; border: 1px solid #84e1bc; padding: 10px; border-radius: 8px; text-align: center; font-size: 14px;">
+              <div class="notice-success">
                 Thank you! Your message has been received.
               </div>
             <?php endif; ?>
@@ -152,5 +154,6 @@ if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'POST' &
         </div>
       </section>
     </main>
-  </body>
+  <script src="assets/js/animations.js" defer></script>
+</body>
 </html>

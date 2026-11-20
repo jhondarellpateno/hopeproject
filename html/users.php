@@ -1,6 +1,15 @@
 <?php
 include "mental-health-db.php";
 session_start();
+$portalRoleKey = strtolower(str_replace([' ', '-', '_'], '', (string)($_SESSION['user_type'] ?? '')));
+$portalHomePage = [
+    'teacher' => 'teacher-homepage.php',
+    'student' => 'student-homepage.php',
+    'manager' => 'manager-homepage.php',
+    'admin' => 'manager-homepage.php',
+    'guidancecounsellor' => 'guidance-counsellor-homepage.php',
+    'guidancecounselor' => 'guidance-counsellor-homepage.php'
+][$portalRoleKey] ?? '../index.php';
 if (!isset($_SESSION['user_id'])) {
     header("Location: ../index.php");
     exit();
@@ -38,19 +47,30 @@ $pending_count = $pending_q ? mysqli_fetch_assoc($pending_q)['cnt'] : 0;
     <title>Users &amp; Approvals - H ♡ P E</title>
     <link rel="stylesheet" href="../css/manager-homepage.css?v=50">
     <link rel="stylesheet" href="../css/portal-pages.css?v=2">
+
+<link rel="stylesheet" href="../assets/css/global.css">
+
+<link rel="stylesheet" href="../assets/css/users.css">
 </head>
 <body>
     <!-- Left-Side Navigation Bar -->
-    <aside class="sidebar">
+    <?php
+$manager_name = $manager_name ?? (string)($_SESSION['name'] ?? 'User');
+$has_profilepic = $has_profilepic ?? false;
+$profilepic_src = $profilepic_src ?? '';
+$pending_count = $pending_count ?? 0;
+$user_id2 = $user_id2 ?? ($_SESSION['user_id'] ?? 0);
+$sidebar_role = (string)($_SESSION['user_type'] ?? 'User');
+?><aside class="sidebar">
         <div class="sidebar-brand">
-            <a href="manager-homepage.php" class="brand-link">
+            <a href="<?= htmlspecialchars($portalHomePage, ENT_QUOTES) ?>" class="brand-link">
                 <img src="../images/hope-logo.png" alt="H.O.P.E. Logo" class="sidebar-logo">
             </a>
         </div>
 
         <div class="sidebar-user">
             <div class="user-avatar-sm">
-                <?php if ($has_profilepic): ?>
+                <?php if (!empty($has_profilepic)): ?>
                     <img src="<?= $profilepic_src ?>" alt="<?= htmlspecialchars($manager_name) ?>">
                 <?php else: ?>
                     <span class="avatar-initials"><?= strtoupper(substr($manager_name, 0, 1)) ?></span>
@@ -58,7 +78,7 @@ $pending_count = $pending_q ? mysqli_fetch_assoc($pending_q)['cnt'] : 0;
             </div>
             <div class="user-details">
                 <h4 class="user-name"><?= htmlspecialchars($manager_name) ?></h4>
-                <span class="user-role">Administrator</span>
+                <span class="user-role"><?= htmlspecialchars($sidebar_role) ?></span>
             </div>
         </div>
 
@@ -66,7 +86,7 @@ $pending_count = $pending_q ? mysqli_fetch_assoc($pending_q)['cnt'] : 0;
             <span class="nav-section-title">MAIN NAVIGATION</span>
             <ul class="nav-list">
                 <li>
-                    <a href="manager-homepage.php" class="nav-item">
+                    <a href="<?= htmlspecialchars($portalHomePage, ENT_QUOTES) ?>" class="nav-item">
                         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <rect x="3" y="3" width="7" height="7"></rect>
                             <rect x="14" y="3" width="7" height="7"></rect>
@@ -85,7 +105,7 @@ $pending_count = $pending_q ? mysqli_fetch_assoc($pending_q)['cnt'] : 0;
                             <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
                         </svg>
                         <span>Users &amp; Approvals</span>
-                        <?php if ($pending_count > 0): ?>
+                        <?php if (!empty($pending_count)): ?>
                             <span class="nav-counter"><?= $pending_count ?></span>
                         <?php endif; ?>
                     </a>
@@ -191,6 +211,16 @@ $pending_count = $pending_q ? mysqli_fetch_assoc($pending_q)['cnt'] : 0;
                     <span class="card-tag">ALL ACCOUNTS</span>
                     <h2 class="card-title">Registered Users</h2>
                 </div>
+                <div class="user-filter-panel" role="search" aria-label="Filter users on this page">
+                    <input type="search" id="user-prefix-filter" placeholder="Start typing a user's name" aria-label="Filter names by starting letters">
+                    <select id="user-role-filter" aria-label="Filter by role">
+                        <option value="">All roles</option>
+                        <option value="student">Student</option>
+                        <option value="teacher">Teacher</option>
+                        <option value="guidancecounsellor">Guidance Counsellor</option>
+                        <option value="manager">Manager</option>
+                    </select>
+                </div>
                 <div class="portal-grid">
                 <?php
                 $limit = 9;
@@ -216,7 +246,7 @@ $pending_count = $pending_q ? mysqli_fetch_assoc($pending_q)['cnt'] : 0;
                     $status_class = ($row['user_status'] === 'Pending' || $row['user_type'] === 'PENDING') ? 'status-pending' : 'status-approved';
                     $status_label = ($row['user_status'] === 'Pending' || $row['user_type'] === 'PENDING') ? 'Pending' : ($row['user_status'] ?? 'Approved');
                 ?>
-                    <div class="portal-card">
+                    <div class="portal-card" data-user-name="<?= htmlspecialchars($row['name'], ENT_QUOTES) ?>" data-user-role="<?= htmlspecialchars($row['user_type'], ENT_QUOTES) ?>">
                         <div class="portal-card-avatar">
                             <?php if ($has_pic): ?>
                                 <img src="data: <?= $mime ?>;base64,<?= base64_encode($row['profilepic']) ?>" alt="<?= htmlspecialchars($row['name']) ?>">
@@ -257,5 +287,7 @@ $pending_count = $pending_q ? mysqli_fetch_assoc($pending_q)['cnt'] : 0;
             </div>
         </section>
     </main>
+<script src="../assets/js/animations.js" defer></script>
+<script src="../assets/js/users-filter.js" defer></script>
 </body>
 </html>

@@ -50,7 +50,7 @@
     justify-items: center;
     padding: 20px;
     text-align: center;
-    background: linear-gradient(135deg, #23851a, white);
+    background: #FAF9F6;
 }
 
 .pages {
@@ -58,7 +58,7 @@ display: flex;
 width: 300px;
 border: 2px solid white;
 position: fixed;
-background: linear-gradient(135deg, #23851a, white);
+background: #FAF9F6;
 border-radius: 40px;
 left: 40%;
 top: 90%;
@@ -117,11 +117,7 @@ top: 90%;
     top: 0;
     z-index: 1000;
     display: flex;
-    background: linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0.8) 0%,
-      rgba(42, 153, 32, 0.6) 30%, white 100%
-    );
+    background: #FAF9F6;
     backdrop-filter: blur(14px);
     border: 1px solid rgba(35, 79, 30, 0.28);
     border-top-color: rgba(255, 255, 255, 0.72);

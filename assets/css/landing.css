@@ -1,0 +1,154 @@
+.navbar {
+  background: #faf9f6;
+}
+.home-section {
+  width: 100%;
+  padding: clamp(2.5rem, 7vw, 5.5rem) 28px;
+}
+.home-section > div {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 36px;
+}
+.hero-copy {
+  max-width: 620px;
+}
+.home-section h1 {
+  max-width: 650px;
+  margin: 0;
+  color: #1f2933;
+  font-size: clamp(2.6rem, 5.5vw, 4.5rem);
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+}
+.home-section h1 em {
+  color: #2e5a44;
+  font-family: Georgia, "Times New Roman", serif;
+}
+.home-section h3,
+.info-label {
+  color: #2e5a44;
+}
+.home-section img {
+  width: min(44%, 520px);
+  border-radius: 16px;
+}
+.hero-button,
+.submit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  background: #2e5a44;
+  border: 1px solid #2e5a44;
+  border-radius: 10px;
+  padding: 13px 24px;
+  font-weight: 650;
+}
+.hero-button,
+.submit-btn {
+  transition: all 0.2s ease;
+}
+.hero-button:hover,
+.submit-btn:hover {
+  background: #234635;
+  transform: translateY(-1px);
+}
+.about-section,
+.services-section,
+.contact-section {
+  max-width: 1240px;
+  margin-inline: auto;
+  border-top: 1px solid #e2e0d8;
+}
+.about-text,
+.mission,
+.vision,
+.service-card,
+.info-card,
+.contact-form {
+  background: #f8f7f2;
+  border: 1px solid #e2e0d8;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+.mission-vision {
+  display: flex;
+  gap: 24px;
+  margin-top: 24px;
+}
+.mission,
+.vision {
+  width: 50%;
+  padding: 28px;
+}
+.services-container {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 24px;
+}
+.service-card {
+  padding: 22px;
+}
+.service-card img {
+  width: 100%;
+  height: 250px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+.contact-container {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+  width: min(100%, 960px);
+}
+.contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 28px;
+}
+.contact-heading {
+  font-size: 19px;
+  font-weight: 700;
+  text-align: center;
+}
+.notice-success {
+  padding: 10px;
+  color: #2e5a44;
+  background: #f8f7f2;
+  border: 1px solid #3b7a57;
+  border-radius: 8px;
+  text-align: center;
+  font-size: 14px;
+}
+.service-image {
+  border-radius: 10px;
+}
+@media (max-width: 768px) {
+  .home-section > div {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .home-section img {
+    width: 100%;
+  }
+  .mission-vision,
+  .services-container,
+  .contact-container {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .mission,
+  .vision {
+    width: 100%;
+  }
+  section {
+    padding: 48px 20px;
+  }
+}

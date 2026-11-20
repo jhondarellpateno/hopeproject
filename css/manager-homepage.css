@@ -30,7 +30,7 @@ body {
   margin: 0;
   padding: 0;
   font-family: var(--font-sans);
-  background: linear-gradient(135deg, #e3ece2 0%, #f5f9f4 48%, #c5cec2 100%);
+  background: #FAF9F6;
   background-attachment: fixed;
   color: var(--text-body);
   display: flex;
@@ -61,11 +61,7 @@ img {
   left: 0;
   top: 0;
   bottom: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.95) 0%,
-    rgba(235, 246, 234, 0.92) 100%
-  );
+  background: #FAF9F6;
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   border-right: 1px solid var(--border-glass);
@@ -225,22 +221,14 @@ img {
 
 /* Hover & Active States */
 .nav-item:hover {
-  background: linear-gradient(
-    90deg,
-    rgba(42, 153, 32, 0.14) 0%,
-    rgba(23, 107, 36, 0.05) 100%
-  );
+  background: #FAF9F6;
   color: var(--color-primary);
   transform: translateX(4px);
   box-shadow: 0 4px 12px rgba(23, 107, 36, 0.08);
 }
 
 .nav-item.active {
-  background: linear-gradient(
-    135deg,
-    var(--color-accent),
-    var(--color-primary)
-  );
+  background: #FAF9F6;
   color: #ffffff;
   box-shadow: 0 6px 16px rgba(23, 107, 36, 0.25);
 }
@@ -362,11 +350,7 @@ img {
   font-size: 0.9rem;
   font-weight: 600;
   color: #ffffff;
-  background: linear-gradient(
-    135deg,
-    var(--color-accent),
-    var(--color-primary)
-  );
+  background: #FAF9F6;
   border: 1px solid var(--color-primary);
   border-radius: 10px;
   padding: 9px 20px;
@@ -377,7 +361,7 @@ img {
 .btn-profile-quick:hover {
   transform: translateY(-2px);
   box-shadow: 0 8px 18px rgba(23, 107, 36, 0.26);
-  background: linear-gradient(135deg, var(--color-accent-hover), #12551c);
+  background: #FAF9F6;
 }
 
 /* =========================================================
@@ -415,11 +399,7 @@ img {
 
 .card-pending {
   border-color: rgba(220, 38, 38, 0.35);
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.95),
-    rgba(254, 242, 242, 0.85)
-  );
+  background: #FAF9F6;
 }
 
 .card-pending:hover {
@@ -567,7 +547,7 @@ img {
   width: 140px;
   height: 140px;
   border-radius: 20px;
-  background: linear-gradient(135deg, #e3ece2, #ffffff);
+  background: #FAF9F6;
   border: 3px solid var(--color-accent);
   display: flex;
   align-items: center;
@@ -671,11 +651,7 @@ img {
   font-size: 0.92rem;
   font-weight: 600;
   color: #ffffff;
-  background: linear-gradient(
-    135deg,
-    var(--color-accent),
-    var(--color-primary)
-  );
+  background: #FAF9F6;
   border: 1px solid var(--color-primary);
   border-radius: 10px;
   padding: 11px 22px;
@@ -686,7 +662,7 @@ img {
 .btn-primary:hover {
   transform: translateY(-2px);
   box-shadow: 0 8px 18px rgba(23, 107, 36, 0.28);
-  background: linear-gradient(135deg, var(--color-accent-hover), #12551c);
+  background: #FAF9F6;
 }
 
 .btn-secondary {

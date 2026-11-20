@@ -3,6 +3,15 @@
 <?php 
 include "mental-health-db.php";
 session_start();
+$portalRoleKey = strtolower(str_replace([' ', '-', '_'], '', (string)($_SESSION['user_type'] ?? '')));
+$portalHomePage = [
+    'teacher' => 'teacher-homepage.php',
+    'student' => 'student-homepage.php',
+    'manager' => 'manager-homepage.php',
+    'admin' => 'manager-homepage.php',
+    'guidancecounsellor' => 'guidance-counsellor-homepage.php',
+    'guidancecounselor' => 'guidance-counsellor-homepage.php'
+][$portalRoleKey] ?? '../index.php';
 if (!isset($_SESSION['user_id'])) {
     header("Location: ../index.php");
     exit();
@@ -49,25 +58,42 @@ $student_count = $students_q ? mysqli_fetch_assoc($students_q)['cnt'] : 0;
 
 $teachers_q = mysqli_query($conn, "SELECT COUNT(*) as cnt FROM users WHERE user_type = 'Teacher'");
 $teacher_count = $teachers_q ? mysqli_fetch_assoc($teachers_q)['cnt'] : 0;
+
+$managers_q = mysqli_query($conn, "SELECT COUNT(*) as cnt FROM users WHERE user_type = 'Manager'");
+$manager_count = $managers_q ? mysqli_fetch_assoc($managers_q)['cnt'] : 0;
+$appointments_q = mysqli_query($conn, "SELECT COUNT(*) as cnt FROM appointments");
+$appointments_count = $appointments_q ? mysqli_fetch_assoc($appointments_q)['cnt'] : 0;
+$active_users_q = mysqli_query($conn, "SELECT COUNT(*) as cnt FROM users WHERE last_activity >= NOW() - INTERVAL 1 DAY");
+$active_users_count = $active_users_q ? mysqli_fetch_assoc($active_users_q)['cnt'] : 0;
 ?>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Manager Dashboard - H ♡ P E</title>
     <link rel="stylesheet" href="../css/manager-homepage.css?v=50">
+
+<link rel="stylesheet" href="../assets/css/global.css">
+<link rel="stylesheet" href="../assets/css/dashboard.css">
 </head>
 <body>
     <!-- Left-Side Navigation Bar -->
-    <aside class="sidebar">
+    <?php
+$manager_name = $manager_name ?? (string)($_SESSION['name'] ?? 'User');
+$has_profilepic = $has_profilepic ?? false;
+$profilepic_src = $profilepic_src ?? '';
+$pending_count = $pending_count ?? 0;
+$user_id2 = $user_id2 ?? ($_SESSION['user_id'] ?? 0);
+$sidebar_role = (string)($_SESSION['user_type'] ?? 'User');
+?><aside class="sidebar">
         <div class="sidebar-brand">
-            <a href="manager-homepage.php" class="brand-link">
+            <a href="<?= htmlspecialchars($portalHomePage, ENT_QUOTES) ?>" class="brand-link">
                 <img src="../images/hope-logo.png" alt="H.O.P.E. Logo" class="sidebar-logo">
             </a>
         </div>
 
         <div class="sidebar-user">
             <div class="user-avatar-sm">
-                <?php if ($has_profilepic): ?>
+                <?php if (!empty($has_profilepic)): ?>
                     <img src="<?= $profilepic_src ?>" alt="<?= htmlspecialchars($manager_name) ?>">
                 <?php else: ?>
                     <span class="avatar-initials"><?= strtoupper(substr($manager_name, 0, 1)) ?></span>
@@ -75,7 +101,7 @@ $teacher_count = $teachers_q ? mysqli_fetch_assoc($teachers_q)['cnt'] : 0;
             </div>
             <div class="user-details">
                 <h4 class="user-name"><?= htmlspecialchars($manager_name) ?></h4>
-                <span class="user-role">Administrator</span>
+                <span class="user-role"><?= htmlspecialchars($sidebar_role) ?></span>
             </div>
         </div>
 
@@ -83,7 +109,7 @@ $teacher_count = $teachers_q ? mysqli_fetch_assoc($teachers_q)['cnt'] : 0;
             <span class="nav-section-title">MAIN NAVIGATION</span>
             <ul class="nav-list">
                 <li>
-                    <a href="manager-homepage.php" class="nav-item active">
+                    <a href="<?= htmlspecialchars($portalHomePage, ENT_QUOTES) ?>" class="nav-item active">
                         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <rect x="3" y="3" width="7" height="7"></rect>
                             <rect x="14" y="3" width="7" height="7"></rect>
@@ -101,8 +127,8 @@ $teacher_count = $teachers_q ? mysqli_fetch_assoc($teachers_q)['cnt'] : 0;
                             <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
                             <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
                         </svg>
-                        <span>Users & Approvals</span>
-                        <?php if ($pending_count > 0): ?>
+                        <span>Users &amp; Approvals</span>
+                        <?php if (!empty($pending_count)): ?>
                             <span class="nav-counter"><?= $pending_count ?></span>
                         <?php endif; ?>
                     </a>
@@ -179,62 +205,23 @@ $teacher_count = $teachers_q ? mysqli_fetch_assoc($teachers_q)['cnt'] : 0;
             </div>
         </header>
 
-        <!-- Metric Stat Cards -->
-        <section class="stats-grid">
-            <div class="stat-card">
-                <div class="stat-icon-wrapper icon-users">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
-                </div>
-                <div class="stat-data">
-                    <span class="stat-label">TOTAL REGISTERED</span>
-                    <h3 class="stat-number"><?= $total_users ?></h3>
-                    <span class="stat-subtext">All campus accounts</span>
-                </div>
-            </div>
-
-            <a href="users.php" class="stat-card stat-card-interactive <?= $pending_count > 0 ? 'card-pending' : '' ?>">
-                <div class="stat-icon-wrapper icon-pending">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                </div>
-                <div class="stat-data">
-                    <span class="stat-label">PENDING APPROVALS</span>
-                    <h3 class="stat-number"><?= $pending_count ?></h3>
-                    <span class="stat-subtext">Requires action &rarr;</span>
-                </div>
-            </a>
-
-            <a href="guidance-counsellors.php" class="stat-card stat-card-interactive">
-                <div class="stat-icon-wrapper icon-counsellor">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                </div>
-                <div class="stat-data">
-                    <span class="stat-label">COUNSELLORS</span>
-                    <h3 class="stat-number"><?= $gc_count ?></h3>
-                    <span class="stat-subtext">Active counselors &rarr;</span>
-                </div>
-            </a>
-
-            <a href="students.php" class="stat-card stat-card-interactive">
-                <div class="stat-icon-wrapper icon-student">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
-                </div>
-                <div class="stat-data">
-                    <span class="stat-label">STUDENTS</span>
-                    <h3 class="stat-number"><?= $student_count ?></h3>
-                    <span class="stat-subtext">Enrolled students &rarr;</span>
-                </div>
-            </a>
-
-            <a href="teachers.php" class="stat-card stat-card-interactive">
-                <div class="stat-icon-wrapper icon-teacher">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-                </div>
-                <div class="stat-data">
-                    <span class="stat-label">TEACHERS</span>
-                    <h3 class="stat-number"><?= $teacher_count ?></h3>
-                    <span class="stat-subtext">Faculty staff &rarr;</span>
-                </div>
-            </a>
+        <section class="analytics-grid" aria-label="Campus system analytics">
+            <article class="analytics-card" data-bar-chart>
+                <h2>User accounts by role</h2>
+                <div class="chart-row" data-value="<?= (int)$manager_count ?>"><span>Managers</span><span class="chart-track"><span class="chart-fill"></span></span><span class="chart-value"><?= (int)$manager_count ?></span></div>
+                <div class="chart-row" data-value="<?= (int)$gc_count ?>"><span>Counsellors</span><span class="chart-track"><span class="chart-fill"></span></span><span class="chart-value"><?= (int)$gc_count ?></span></div>
+                <div class="chart-row" data-value="<?= (int)$student_count ?>"><span>Students</span><span class="chart-track"><span class="chart-fill"></span></span><span class="chart-value"><?= (int)$student_count ?></span></div>
+                <div class="chart-row" data-value="<?= (int)$teacher_count ?>"><span>Teachers</span><span class="chart-track"><span class="chart-fill"></span></span><span class="chart-value"><?= (int)$teacher_count ?></span></div>
+            </article>
+            <article class="analytics-card" data-bar-chart>
+                <h2>Appointments</h2>
+                <div class="chart-row" data-value="<?= (int)$appointments_count ?>"><span>All appointments</span><span class="chart-track"><span class="chart-fill"></span></span><span class="chart-value"><?= (int)$appointments_count ?></span></div>
+            </article>
+            <article class="analytics-card" data-bar-chart>
+                <h2>System activity</h2>
+                <div class="chart-row" data-value="<?= (int)$active_users_count ?>"><span>Active in 24 hours</span><span class="chart-track"><span class="chart-fill"></span></span><span class="chart-value"><?= (int)$active_users_count ?></span></div>
+                <div class="chart-row" data-value="<?= (int)$pending_count ?>"><span>Pending approvals</span><span class="chart-track"><span class="chart-fill"></span></span><span class="chart-value"><?= (int)$pending_count ?></span></div>
+            </article>
         </section>
 
         <!-- Dashboard Main Grid -->
@@ -339,5 +326,7 @@ $teacher_count = $teachers_q ? mysqli_fetch_assoc($teachers_q)['cnt'] : 0;
             </div>
         </section>
     </main>
+<script src="../assets/js/animations.js" defer></script>
+<script src="../assets/js/dashboard-charts.js" defer></script>
 </body>
 </html>

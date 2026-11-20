@@ -182,6 +182,8 @@ CREATE TABLE `users` (
   `last_activity` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+ALTER TABLE users ADD COLUMN IF NOT EXISTS address VARCHAR(255) NULL;
+
 --
 -- Dumping data for table `users`
 --

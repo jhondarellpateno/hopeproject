@@ -1,0 +1,55 @@
+.chat-container, .chat-card, .chat-box, .message-list {
+  background: #F8F7F2;
+  border: 1px solid #E2E0D8;
+  border-radius: 14px;
+  color: #1F2933;
+}
+.chat-container { display: flex; flex-direction: column; gap: 12px; width: 100%; min-width: 0; max-width: 100%; height: calc(100dvh - 76px); min-height: 0; padding: 12px; overflow: hidden; }
+body:has(> .sidebar) .chat-container { height: 100dvh; }
+.chatprofile { width: 100%; height: auto; min-height: 72px; max-height: 22vh; margin: 0; padding: 8px; flex: 0 0 auto; overflow: auto; color: #1F2933; border: 1px solid #E2E0D8; border-radius: 14px; }
+.chatprofile2 { display: flex; align-items: center; gap: 8px; min-height: 52px; margin: 4px; padding: 6px 10px; color: #1F2933; background: #F8F7F2; border: 1px solid #E2E0D8; border-radius: 10px; }
+.chatprofile2 a { margin: 0; }
+.chatprofile #profilepic2 { width: 42px; height: 42px; margin: 0; }
+.chat-container2 { display: flex; flex: 1 1 auto; gap: 12px; width: 100%; min-height: 0; height: auto; }
+#chats { flex: 0 0 220px; width: 220px; height: auto; max-height: none; margin: 0; border: 1px solid #E2E0D8; border-radius: 14px; }
+.messages { flex: 1 1 auto; width: auto; height: auto; margin: 0; padding: 16px; display: flex; flex-direction: column; gap: 4px; border: 1px solid #E2E0D8; border-radius: 14px; }
+.messageform { flex: 0 0 auto; width: 100%; height: auto; margin: 0; padding: 10px; border: 1px solid #E2E0D8; border-radius: 14px; }
+#typemessage { width: 100%; min-height: 54px; height: auto; }
+.message, .chat-message { overflow-wrap: anywhere; }
+.chatprofile, #chats, .chat-container2, .messageform { min-width: 0; background: #F8F7F2; border-color: #E2E0D8; }
+.chatprofile2, .chats-container { border-bottom: 1px solid #E2E0D8; }
+.chats-container { display: flex; min-width: 0; align-items: center; gap: 10px; margin: 6px; padding: 8px; color: #1F2933; background: #F8F7F2; border: 1px solid #E2E0D8; border-radius: 10px; transition: color .2s ease, background-color .2s ease, border-color .2s ease; }
+.chats-container img { flex: 0 0 48px; width: 48px; height: 48px; object-fit: cover; border-radius: 50%; }
+.chats-container .namecontainer { min-width: 0; overflow-wrap: anywhere; }
+@media (hover: hover) { .chats-container:hover { color: #2E5A44; background: #E6EFEA; border-color: #3B7A57; } }
+.messages { min-width: 0; overflow-wrap: anywhere; }
+.chat-empty-state { align-self: center; margin: auto; padding: 20px; color: #59645e; text-align: center; }
+.messageform button { color: #fff; background: #2E5A44; border: 1px solid #2E5A44; transition: all .2s ease; }
+.messageform button:hover { color: #fff; background: #234635; transform: translateY(-1px); }
+.messageform button:disabled, .messageform textarea:disabled { cursor: not-allowed; opacity: .62; }
+.chat-status { min-height: 1.5em; color: #59645e; font-size: .875rem; }
+/* The display endpoint emits these legacy message classes. */
+.sent, .sender, .my-message, .message.sent { margin-left: auto; color: #fff; background: #2E5A44; }
+.received, .receiver, .other-message, .message.received { margin-right: auto; color: #1F2933; background: #EAE8E1; border: 1px solid #E2E0D8; }
+#sender-row { display: flex; width: 100%; min-width: 0; margin: 8px 0; }
+#chatbubble-sender, #chatbubble-receiver { display: flex; align-items: flex-end; gap: 8px; max-width: min(78%, 680px); padding: 10px 14px; border-radius: 14px; overflow-wrap: anywhere; }
+#chatbubble-sender { margin-left: auto; color: #fff; background: #2E5A44; }
+#chatbubble-sender svg, #chatbubble-sender small { color: #fff; }
+#chatbubble-receiver { margin-right: auto; color: #1F2933; background: #EAE8E1; border: 1px solid #E2E0D8; }
+@media (max-width: 768px) {
+  body:has(.chat-container) { display: flex; flex-direction: column; height: 100dvh; min-height: 0; overflow: hidden; }
+  .chat-container { flex: 1 1 auto; height: auto; min-height: 0; padding: 8px; gap: 8px; }
+  .chat-container, .chat-card, .chat-box { width: 100%; max-width: 100%; }
+  .chat-layout { display: block; }
+  .message-list { max-height: 55vh; overflow-y: auto; }
+  .chatprofile { max-height: 18vh; min-height: 64px; }
+  .chat-container2 { flex: 1 1 auto; gap: 8px; }
+  #chats { flex-basis: 112px; width: 112px; overflow-y: auto; }
+  .messages { max-height: none; min-height: 0; overflow-y: auto; padding: 10px; }
+  #chatbubble-sender, #chatbubble-receiver { max-width: 90%; }
+  #sender-row { margin: 5px 0; }
+  #profilepic2 { max-width: 42px; }
+  .chat-container2, .messages { overflow-y: auto; }
+  .messageform form { display: flex; gap: 8px; }
+  .messageform textarea { min-width: 0; flex: 1; }
+}

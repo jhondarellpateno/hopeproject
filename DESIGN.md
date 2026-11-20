@@ -1,86 +1,47 @@
-# H.O.P.E. Design System & Visual Guidelines
+# H.O.P.E. Design System
 
-## Design Direction: Botanical Sanctuary
-An organic, serene design language inspired by nature, wellness, and human empathy. Light backgrounds with muted sage and emerald accents foster a soothing atmosphere suitable for psychological care.
+## Visual direction
 
----
+Use `index.php` as the public visual reference for authenticated views: calm layouts, readable typography, clear hierarchy, and spacious cards. The duplicate root auth pages and nested `login-register-page/` copies have been removed. Authentication now uses the existing routes `html/mental-health-login.php` and `html/mental-health-register.php`, with registration processed by `html/mental-health-signup.php`.
 
-## 1. Color Palette & Tokens
+## Palette and interaction tokens
 
-### Primary Brand & Accents
-| Token / Name | Value | Usage |
-| :--- | :--- | :--- |
-| `--color-primary` | `#176b24` | Primary brand green, emphasized text, dark buttons |
-| `--color-accent` | `#2a9920` | Vibrant emerald green, active states, focus borders, primary CTAs |
-| `--color-accent-hover` | `#23851a` | Hover states for primary actions |
-| `--color-teal` | `#16493e` | Deep teal for subheaders, labels, and secondary accents |
-| `--color-teal-muted` | `#245e5a` | Section tags and secondary eyebrow text |
+| Token | Value | Use |
+| --- | --- | --- |
+| Milk White | `#FAF9F6` | Main page canvas |
+| Soft Milk White | `#F8F7F2` | Cards, panels, and navigation |
+| Forest Green | `#2E5A44` | Primary actions, active states, icons, and chart bars |
+| Sage Green | `#3B7A57` | Secondary emphasis and hover accents |
+| Deep Charcoal | `#1F2933` | Body copy and headings |
+| Soft Border | `#E2E0D8` | Card outlines, form boundaries, and table dividers |
+| Primary hover | `#234635` | Darker green hover state with a 1px lift |
+| Secondary hover | `#E6EFEA` | Soft sage tint with Forest Green text and border |
 
-### Backgrounds & Glassmorphism
-| Token / Name | Value | Usage |
-| :--- | :--- | :--- |
-| `--bg-gradient` | `linear-gradient(135deg, #e3ece2 0%, #f5f9f4 48%, #c5cec2 100%)` | Global fixed body background |
-| `--surface-card` | `rgba(255, 255, 255, 0.85)` | Elevated containers, form cards, dialogs |
-| `--surface-card-subtle` | `rgba(255, 255, 255, 0.72)` | Service cards, informational tiles, mission blocks |
-| `--surface-blur` | `blur(14px)` | Backdrop filter for sticky navigation and floating cards |
-| `--border-subtle` | `1px solid rgba(35, 79, 30, 0.28)` | Card borders, navbar separator |
+Buttons transition with `all .2s ease`. Use solid fills; do not use linear or radial gradients.
 
-### Text & Feedback
-| Token / Name | Value | Usage |
-| :--- | :--- | :--- |
-| `--text-heading` | `#1e3533` | Primary headings (H1, H2) |
-| `--text-body` | `#26524e` | Paragraphs, descriptions, list items |
-| `--text-muted` | `#0f1412` | Form labels, helper captions |
-| `--feedback-success-bg` | `#def7ec` | Success banners, approved badges |
-| `--feedback-success-text` | `#03543f` | Success message text |
-| `--feedback-error-bg` | `#fde8e8` | Alert banners, validation error blocks |
-| `--feedback-error-text` | `#9b1c1c` | Error message text |
+## Typography and layout
 
----
+- Use the system sans-serif stack beginning with Segoe UI for interface text.
+- Use Georgia sparingly for editorial emphasis on the landing page.
+- Keep line lengths comfortable, headings compact, and section spacing generous.
+- Use rounded cards, clear form labels, visible focus states, and comfortable touch targets.
+- Use the manager dashboard's fixed, 270px left sidebar as the portal navigation master. Preserve its vertical layout, spacing, 44px logo sizing/placement, profile block, and section hierarchy across logged-in views.
+- Portal navigation routes Dashboard and the logo by `$_SESSION['user_type']`: Teacher, Student, Manager/Admin, or Guidance Counsellor. Hover feedback uses smooth color changes only, without movement or size changes.
+- Login and registration use a centered split card up to 1040px wide. A Forest Green H.O.P.E. details panel sits beside the form on desktop and stacks below it on screens 768px and narrower.
+- At 860px and below, the master sidebar follows the manager stylesheet's responsive layout. At 768px and below, cards stack and data tables scroll horizontally.
 
-## 2. Typography
+## External CSS structure
 
-- **Primary Font Family**: `"Segoe UI", Tahoma, Geneva, Verdana, sans-serif`
-  - Clean, accessible, friendly humanistic sans-serif with excellent cross-platform support.
-- **Editorial Emphasis**: `Georgia, "Times New Roman", serif`
-  - Used sparingly on key italicized emotional words in hero headings (e.g. `<em>big difference</em>`).
-- **Hierarchy**:
-  - **H1 (Hero)**: `clamp(3rem, 6vw, 5.4rem)`, font-weight `650`, letter-spacing `-0.065em`, line-height `1.04`.
-  - **H2 (Section Titles)**: `clamp(2rem, 5vw, 3.6rem)`, font-weight `650`, letter-spacing `-0.065em`.
-  - **H3 (Eyebrow / Subtitles)**: `0.82rem` to `1.2rem`, bold uppercase or uppercase tracking.
-  - **Body**: `1.12rem`, line-height `1.75` for high readability.
+Shared tokens, navigation, controls, breakpoints, and reveal states live in `assets/css/global.css`. Page styles are organized in `landing.css`, `auth.css`, `dashboard.css`, `users.css`, `chat.css`, and `reports.css`. Existing page stylesheets remain available for page-specific details and are loaded before the shared overrides.
 
----
+## Product components
 
-## 3. Component & Layout Rules
+- The manager dashboard renders role counts, appointments, recent active users, and pending approvals as responsive Forest/Sage bar charts.
+- The user management page filters the current result cards immediately using a strict name-prefix search and a combined role selection.
+- Chat reads the existing `messages` table (`sender_id`, `receiver_id`, `message`, `sent_at`). AJAX sends use the existing message handlers; message HTML refreshes every 2.5 seconds through the existing display endpoint. No chat schema change is needed.
+- Sender bubbles align right in Forest Green; receiver bubbles align left on a neutral surface. Both wrap safely on mobile.
+- The existing `users.address` column is collected by the registration form and written by the signup handler. The SQL dump and signup handler retain an idempotent missing-column guard.
 
-### Navigation (`.navbar`)
-- Sticky to top (`position: sticky; top: 0; z-index: 1000;`).
-- Frosted glass effect with subtle green-tinted gradient (`backdrop-filter: blur(14px)`).
-- Flexbox layout with auto-spacing (`margin-left: auto;`) ensuring right-aligned actions never collapse or wrap incorrectly on narrow viewports.
+## Motion and accessibility
 
-### Cards & Surfaces
-- Standard border-radius: `10px` for content cards, `28px` for standalone modal/form containers.
-- Subtle inner drop-shadows: `box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1)`.
-- Never use opaque pure-white boxes without border definition on the gradient background.
-
-### Buttons & CTAs
-- **Primary Action (Pill/Rounded)**:
-  - Gradient: `linear-gradient(135deg, #2a9920, #176b24)`.
-  - Elevation on hover: `transform: translateY(-2px); box-shadow: 0 10px 20px rgba(8, 65, 10, 0.24);`.
-  - Radius: `999px` for nav buttons, `10px` to `12px` for page action triggers.
-- **Secondary Action**:
-  - Translucent white background `rgba(255, 255, 255, 0.72)` with green border `1px solid rgba(23, 107, 36, 0.35)`.
-
-### Forms & Input Fields
-- Inputs must feature an opaque/semi-opaque white background (`rgba(255, 255, 255, 0.9)`) with dark text (`#1e3533`) for contrast.
-- Focus ring: `outline: none; border-color: #2a9920; box-shadow: 0 0 6px rgba(42, 153, 32, 0.3);`.
-- Form containers center their inputs with consistent width and padding across viewports.
-
----
-
-## 4. Visual Anti-Patterns
-1. **Never use harsh clinical blue-gray palettes**: Mental health interfaces must evoke warmth, growth, and hope, not cold hospital wards.
-2. **Never use generic AI-slop gradients**: Avoid saturated purple-to-blue neon blends, arbitrary radial rainbow glows, and unstyled default fonts.
-3. **No tiny low-contrast form labels**: Always ensure high contrast (`#0f1412` or `#16493e`) for accessibility.
-4. **No jarring animations**: Use gentle 0.2s–0.3s ease transitions for hover and interactive feedback.
+Entrance and scroll reveals use `IntersectionObserver`, honor reduced-motion preferences, and fall back to visible content if JavaScript is delayed or unavailable. Keep keyboard focus visible and text contrast high.

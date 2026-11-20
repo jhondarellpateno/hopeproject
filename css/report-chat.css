@@ -28,11 +28,7 @@
     top: 0;
     z-index: 1000;
     display: flex;
-    background: linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0.8) 0%,
-      rgba(42, 153, 32, 0.6) 30%, white 100%
-    );
+    background: #FAF9F6;
     backdrop-filter: blur(14px);
     border: 1px solid rgba(35, 79, 30, 0.28);
     border-top-color: rgba(255, 255, 255, 0.72);
@@ -109,11 +105,7 @@
   }
 
   .chatprofile {
-    background: linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0.8) 0%,
-      rgba(42, 153, 32, 0.6) 30%, white 100%
-    );
+    background: #FAF9F6;
     width: 1420px;
     margin-bottom: 40px;
     height: 15vh;
@@ -135,7 +127,7 @@
   }
   #chats {
     height: 90vh;
-    background: linear-gradient(135deg, black, rgb(45, 45, 45), gray);
+    background: #FAF9F6;
     width: 200px;
     margin-left: 20px;
     overflow-y: auto;
@@ -148,7 +140,7 @@
   }
   .messages {
     height: 90vh;
-    background: linear-gradient(135deg, black, rgb(45, 45, 45), gray);
+    background: #FAF9F6;
     width: 1200px;
     margin-left: 20px;
     min-height: 0;
@@ -175,11 +167,7 @@
     height: 20vh;
     width: 1200px;
     margin-left: 240px;
-    background: linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0.8) 0%,
-      rgba(42, 153, 32, 0.6) 30%, white 100%
-    );
+    background: #FAF9F6;
   }
 
   #typemessage {

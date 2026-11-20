@@ -1,5 +1,5 @@
 .updatecontainer2 {
-    background: linear-gradient(45deg, #23851a, white);
+    background: #FAF9F6;
     width: 600px;
     height: 800px;
     border-radius: 40px;
@@ -86,11 +86,7 @@
     top: 0;
     z-index: 1000;
     display: flex;
-    background: linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0.8) 0%,
-      rgba(42, 153, 32, 0.6) 30%, white 100%
-    );
+    background: #FAF9F6;
     backdrop-filter: blur(14px);
     border: 1px solid rgba(35, 79, 30, 0.28);
     border-top-color: rgba(255, 255, 255, 0.72);

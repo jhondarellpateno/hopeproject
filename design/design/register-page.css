@@ -9,7 +9,7 @@ html {
 body {
   margin: 0;
   font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-  background: linear-gradient(135deg, #e3ece2 0%, #f5f9f4 48%, #c5cec2 100%);
+  background: #FAF9F6;
   background-attachment: fixed;
 }
 
@@ -27,11 +27,7 @@ a:hover {
   top: 0;
   z-index: 1000;
   display: flex;
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.8) 0%,
-    rgba(42, 153, 32, 0.6) 100%
-  );
+  background: #FAF9F6;
   backdrop-filter: blur(14px);
   border: 1px solid rgba(35, 79, 30, 0.28);
   border-top-color: rgba(255, 255, 255, 0.72);

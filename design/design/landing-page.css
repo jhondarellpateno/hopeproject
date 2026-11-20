@@ -9,7 +9,7 @@ html {
 body {
   margin: 0;
   font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-  background: linear-gradient(135deg, #e3ece2 0%, #f5f9f4 48%, #c5cec2 100%);
+  background: #FAF9F6;
   background-attachment: fixed;
 }
 
@@ -28,11 +28,7 @@ img {
   top: 0;
   z-index: 1000;
   display: flex;
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.8) 0%,
-    rgba(42, 153, 32, 0.6) 100%
-  );
+  background: #FAF9F6;
   backdrop-filter: blur(14px);
   border: 1px solid rgba(35, 79, 30, 0.28);
   border-top-color: rgba(255, 255, 255, 0.72);
@@ -113,7 +109,7 @@ img {
   font-weight: 600;
   color: #fff;
   cursor: pointer;
-  background: linear-gradient(135deg, #2a9920, #176b24);
+  background: #FAF9F6;
   border: 1px solid #237f1c;
   border-radius: 999px;
   padding: 10px 20px;
@@ -139,7 +135,7 @@ img {
 }
 
 .signup:hover {
-  background: linear-gradient(135deg, #23851a, #12521c);
+  background: #FAF9F6;
 }
 
 .home-section {
@@ -209,7 +205,7 @@ img {
   font-weight: 600;
   color: #fff;
   cursor: pointer;
-  background: linear-gradient(135deg, #6197ca, #176b24);
+  background: #FAF9F6;
   border: 1px solid #7589a7;
   border-radius: 10px;
   padding: 12px 24px;
@@ -225,7 +221,7 @@ img {
     transform 0.2s ease,
     box-shadow 0.2s ease;
   box-shadow: 0 10px 20px rgba(8, 65, 10, 0.24);
-  background: linear-gradient(135deg, #23851a, #12521c);
+  background: #FAF9F6;
 }
 
 section {

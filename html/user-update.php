@@ -1,6 +1,15 @@
 <?php
 include "mental-health-db.php";
 session_start();
+$portalRoleKey = strtolower(str_replace([' ', '-', '_'], '', (string)($_SESSION['user_type'] ?? '')));
+$portalHomePage = [
+    'teacher' => 'teacher-homepage.php',
+    'student' => 'student-homepage.php',
+    'manager' => 'manager-homepage.php',
+    'admin' => 'manager-homepage.php',
+    'guidancecounsellor' => 'guidance-counsellor-homepage.php',
+    'guidancecounselor' => 'guidance-counsellor-homepage.php'
+][$portalRoleKey] ?? '../index.php';
 if (!isset($_SESSION['user_id'])) {
     header("Location: ../index.php");
     exit();
@@ -52,7 +61,7 @@ if (isset($_POST['updatebutton'])) {
     }
 
     mysqli_query($conn, $updatesql);
-    header("Location: manager-homepage.php");
+    header("Location: " . $portalHomePage);
     exit();
 }
 
@@ -77,18 +86,29 @@ if (!empty($row['profilepic'])) {
     <title>Edit Profile - H ♡ P E</title>
     <link rel="stylesheet" href="../css/manager-homepage.css?v=50">
     <link rel="stylesheet" href="../css/portal-pages.css?v=2">
+
+<link rel="stylesheet" href="../assets/css/global.css">
+
+<link rel="stylesheet" href="../assets/css/users.css">
 </head>
 <body>
-    <aside class="sidebar">
+    <?php
+$manager_name = $manager_name ?? (string)($_SESSION['name'] ?? 'User');
+$has_profilepic = $has_profilepic ?? false;
+$profilepic_src = $profilepic_src ?? '';
+$pending_count = $pending_count ?? 0;
+$user_id2 = $user_id2 ?? ($_SESSION['user_id'] ?? 0);
+$sidebar_role = (string)($_SESSION['user_type'] ?? 'User');
+?><aside class="sidebar">
         <div class="sidebar-brand">
-            <a href="manager-homepage.php" class="brand-link">
+            <a href="<?= htmlspecialchars($portalHomePage, ENT_QUOTES) ?>" class="brand-link">
                 <img src="../images/hope-logo.png" alt="H.O.P.E. Logo" class="sidebar-logo">
             </a>
         </div>
 
         <div class="sidebar-user">
             <div class="user-avatar-sm">
-                <?php if ($has_profilepic): ?>
+                <?php if (!empty($has_profilepic)): ?>
                     <img src="<?= $profilepic_src ?>" alt="<?= htmlspecialchars($manager_name) ?>">
                 <?php else: ?>
                     <span class="avatar-initials"><?= strtoupper(substr($manager_name, 0, 1)) ?></span>
@@ -96,7 +116,7 @@ if (!empty($row['profilepic'])) {
             </div>
             <div class="user-details">
                 <h4 class="user-name"><?= htmlspecialchars($manager_name) ?></h4>
-                <span class="user-role">Administrator</span>
+                <span class="user-role"><?= htmlspecialchars($sidebar_role) ?></span>
             </div>
         </div>
 
@@ -104,7 +124,7 @@ if (!empty($row['profilepic'])) {
             <span class="nav-section-title">MAIN NAVIGATION</span>
             <ul class="nav-list">
                 <li>
-                    <a href="manager-homepage.php" class="nav-item">
+                    <a href="<?= htmlspecialchars($portalHomePage, ENT_QUOTES) ?>" class="nav-item">
                         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <rect x="3" y="3" width="7" height="7"></rect>
                             <rect x="14" y="3" width="7" height="7"></rect>
@@ -123,7 +143,7 @@ if (!empty($row['profilepic'])) {
                             <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
                         </svg>
                         <span>Users &amp; Approvals</span>
-                        <?php if ($pending_count > 0): ?>
+                        <?php if (!empty($pending_count)): ?>
                             <span class="nav-counter"><?= $pending_count ?></span>
                         <?php endif; ?>
                     </a>
@@ -190,7 +210,7 @@ if (!empty($row['profilepic'])) {
                 <p class="header-subtitle">Update user account details, role assignment, and profile picture.</p>
             </div>
             <div class="header-actions">
-                <a href="users.php" class="btn-profile-quick">&larr; Back to Users</a>
+                <a href="manager-homepage.php" class="btn-profile-quick">&larr; Back to Dashboard</a>
             </div>
         </header>
 
@@ -288,5 +308,6 @@ if (!empty($row['profilepic'])) {
             </div>
         </section>
     </main>
+<script src="../assets/js/animations.js" defer></script>
 </body>
 </html>

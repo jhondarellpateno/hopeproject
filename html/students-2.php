@@ -3,6 +3,15 @@
 <?php 
     include "mental-health-db.php";
     session_start();
+$portalRoleKey = strtolower(str_replace([' ', '-', '_'], '', (string)($_SESSION['user_type'] ?? '')));
+$portalHomePage = [
+    'teacher' => 'teacher-homepage.php',
+    'student' => 'student-homepage.php',
+    'manager' => 'manager-homepage.php',
+    'admin' => 'manager-homepage.php',
+    'guidancecounsellor' => 'guidance-counsellor-homepage.php',
+    'guidancecounselor' => 'guidance-counsellor-homepage.php'
+][$portalRoleKey] ?? '../index.php';
     if(!isset($_SESSION['user_id'])){
         header("Location: ../index.php");
         exit();
@@ -13,14 +22,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Guidance Counsellor Homepage</title>
     <link rel="stylesheet" href="../css/students-2.css?v=58">
+<link rel="stylesheet" href="../assets/css/global.css">
+<link rel="stylesheet" href="../assets/css/reports.css">
 </head>
 <body>
 <nav class="navbar">
       <div class="nav-container">
-        <img src="../images/hope-logo.png" alt="Logo" class="logo" />
+        <a class="portal-brand-link" href="<?= htmlspecialchars($portalHomePage, ENT_QUOTES) ?>" aria-label="Home"><img src="../images/hope-logo.png" alt="Logo" class="logo" /></a>
         <div class="nav-container2">
         <ul>
-          <li><a href="guidance-counsellor-homepage.php">Home</a></li>
+          <li><a href="<?= htmlspecialchars($portalHomePage, ENT_QUOTES) ?>">Home</a></li>
           <li><a href="students-2.php">Students</a></li>
           <li><a href="reports.php">Reports</a></li>
           <li><a href="appointments.php">Appointments</a></li>
@@ -119,5 +130,6 @@ $startingrecord = ($page - 1) * $limit;
               </div>
         <?php } } ?>
 </div>
+<script src="../assets/js/animations.js" defer></script>
 </body>
 </html>

@@ -1,3 +1,6 @@
+@import url("../assets/css/global.css");
+@import url("../assets/css/auth.css");
+
 :root {
   --font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, "Roboto", "Helvetica Neue", Arial, sans-serif;
   --font-serif: Georgia, "Times New Roman", serif;
@@ -23,7 +26,7 @@ html {
 body {
   margin: 0;
   font-family: var(--font-sans);
-  background: linear-gradient(135deg, #e3ece2 0%, #f5f9f4 48%, #c5cec2 100%);
+  background: #FAF9F6;
   background-attachment: fixed;
   min-height: 100vh;
   color: var(--text-body);
@@ -51,11 +54,7 @@ a:hover {
   top: 0;
   z-index: 1000;
   display: flex;
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.85) 0%,
-    rgba(42, 153, 32, 0.55) 100%
-  );
+  background: #FAF9F6;
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border-glass);
@@ -226,7 +225,7 @@ select {
 button {
   min-width: 140px;
   padding: 12px 28px;
-  background: linear-gradient(135deg, var(--color-accent), var(--color-primary));
+  background: #FAF9F6;
   color: #ffffff;
   border: 1px solid var(--color-primary);
   border-radius: 8px;
@@ -243,7 +242,7 @@ button {
 }
 
 button:hover {
-  background: linear-gradient(135deg, var(--color-accent-hover), #12551c);
+  background: #FAF9F6;
   transform: translateY(-2px);
   box-shadow: 0 8px 18px rgba(23, 107, 36, 0.28);
 }
@@ -266,4 +265,15 @@ button:active {
 
 .login-link a:hover {
   color: var(--color-accent);
+}
+
+:root {
+  --color-primary: #2E5A44;
+  --color-accent: #3B7A57;
+  --color-accent-hover: #2E5A44;
+  --text-heading: #1F2933;
+  --text-body: #1F2933;
+  --text-muted: #59645e;
+  --border-glass: #E2E0D8;
+  --surface-glass: #F8F7F2;
 }

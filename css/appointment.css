@@ -2,7 +2,7 @@
     justify-items: center;
 }
 .formcontainer {
-    background: linear-gradient(45deg, #23851a, white);
+    background: #FAF9F6;
     padding: 60px;
     margin-top: 40px;
     border-radius: 10%;
@@ -45,7 +45,7 @@ position: fixed;
   body {
     margin: 0;
     font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-    background: linear-gradient(135deg, black, rgb(45, 45, 45), gray);
+    background: #FAF9F6;
     background-attachment: fixed;
   }
   
@@ -64,11 +64,7 @@ position: fixed;
     top: 0;
     z-index: 1000;
     display: flex;
-    background: linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0.8) 0%,
-      rgba(42, 153, 32, 0.6) 100%
-    );
+    background: #FAF9F6;
     backdrop-filter: blur(14px);
     border: 1px solid rgba(35, 79, 30, 0.28);
     border-top-color: rgba(255, 255, 255, 0.72);

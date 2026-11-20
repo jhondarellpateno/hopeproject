@@ -1,9 +1,12 @@
+@import url("../assets/css/global.css");
+@import url("../assets/css/auth.css");
+
 .logincontainer2 {
     justify-self: center;
     align-self: center;
     width: 600px;
     height: 500px;
-    background: linear-gradient(45deg, black,  #23851a);
+    background: #FAF9F6;
     border-radius: 40px;
     justify-content: center;
 }
@@ -78,7 +81,7 @@ a {
 /* mhregister links */
 
 .registercontainer2 {
-    background: linear-gradient(45deg,   #23851a, white, #12521c);
+    background: #FAF9F6;
     width: 600px;
     height: 850px;
     border-radius: 40px;
@@ -147,7 +150,7 @@ a {
   body {
     margin: 0;
     font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-    background: linear-gradient(135deg, #e3ece2 0%, #f5f9f4 48%, #c5cec2 100%);
+    background: #FAF9F6;
     background-attachment: fixed;
   }
   
@@ -166,11 +169,7 @@ a {
     top: 0;
     z-index: 1000;
     display: flex;
-    background: linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0.8) 0%,
-      rgba(42, 153, 32, 0.6) 100%
-    );
+    background: #FAF9F6;
     backdrop-filter: blur(14px);
     border: 1px solid rgba(35, 79, 30, 0.28);
     border-top-color: rgba(255, 255, 255, 0.72);
@@ -256,7 +255,7 @@ a {
     font-weight: 600;
     color: #fff;
     cursor: pointer;
-    background: linear-gradient(135deg, #2a9920, #176b24);
+    background: #FAF9F6;
     border: 1px solid #237f1c;
     border-radius: 999px;
     padding: 10px 20px;
@@ -282,7 +281,7 @@ a {
   }
   
   .signup:hover {
-    background: linear-gradient(135deg, #23851a, #12521c);
+    background: #FAF9F6;
   }
   
   .home-section {
@@ -352,7 +351,7 @@ a {
     font-weight: 600;
     color: #fff;
     cursor: pointer;
-    background: linear-gradient(135deg, #6197ca, #176b24);
+    background: #FAF9F6;
     border: 1px solid #7589a7;
     border-radius: 10px;
     padding: 12px 24px;
@@ -368,7 +367,7 @@ a {
       transform 0.2s ease,
       box-shadow 0.2s ease;
     box-shadow: 0 10px 20px rgba(8, 65, 10, 0.24);
-    background: linear-gradient(135deg, #23851a, #12521c);
+    background: #FAF9F6;
   }
   
   section {
@@ -537,4 +536,13 @@ a {
       box-shadow: 0 0 20px rgba(230, 113, 191, 0.3);
       transform: translateY(-2px);
   }
-  
+:root {
+  --color-primary: #2E5A44;
+  --color-accent: #3B7A57;
+  --color-accent-hover: #2E5A44;
+  --text-heading: #1F2933;
+  --text-body: #1F2933;
+  --text-muted: #59645e;
+  --border-glass: #E2E0D8;
+  --surface-glass: #F8F7F2;
+}

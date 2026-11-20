@@ -12,7 +12,7 @@
 /* ─── Status dot variant (amber / warning) ─────────────────── */
 .status-indicator.status-warning { color: #92400e; }
 .dot-amber {
-    background: linear-gradient(135deg, #f59e0b, #d97706);
+    background: #FAF9F6;
     box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
 }
 
@@ -113,7 +113,7 @@
     width: 92px;
     height: 92px;
     border-radius: 50%;
-    background: linear-gradient(135deg, var(--color-primary), var(--color-teal));
+    background: #FAF9F6;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -185,7 +185,7 @@
     font-size: 0.72rem;
     font-weight: 700;
     letter-spacing: 0.03em;
-    background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+    background: #FAF9F6;
     color: #fff;
 }
 
@@ -209,7 +209,7 @@
     display: inline-block;
     padding: 0.45rem 1rem;
     border-radius: 8px;
-    background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+    background: #FAF9F6;
     color: #fff;
     font-size: 0.8rem;
     font-weight: 600;
@@ -271,7 +271,7 @@
 }
 
 .page-btn.active {
-    background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+    background: #FAF9F6;
     color: #fff;
     border-color: transparent;
 }
@@ -301,7 +301,7 @@
     justify-content: center;
     gap: 0.75rem;
     padding: 2rem 1.5rem;
-    background: linear-gradient(160deg, rgba(23, 107, 36, 0.06), rgba(15, 118, 110, 0.04));
+    background: #FAF9F6;
     border-right: 1px solid var(--border-subtle);
     text-align: center;
 }

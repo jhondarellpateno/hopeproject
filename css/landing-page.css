@@ -24,7 +24,7 @@ html {
 body {
   margin: 0;
   font-family: var(--font-sans);
-  background: linear-gradient(135deg, #e3ece2 0%, #f5f9f4 48%, #c5cec2 100%);
+  background: #FAF9F6;
   background-attachment: fixed;
   color: var(--text-body);
   -webkit-font-smoothing: antialiased;
@@ -48,11 +48,7 @@ img {
   top: 0;
   z-index: 1000;
   display: flex;
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.88) 0%,
-    rgba(42, 153, 32, 0.58) 100%
-  );
+  background: #FAF9F6;
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border-glass);
@@ -141,7 +137,7 @@ img {
   letter-spacing: 0.01em;
   color: #ffffff;
   cursor: pointer;
-  background: linear-gradient(135deg, var(--color-accent), var(--color-primary));
+  background: #FAF9F6;
   border: 1px solid var(--color-primary);
   border-radius: 999px;
   padding: 10px 22px;
@@ -159,7 +155,7 @@ img {
 }
 
 .signup:hover {
-  background: linear-gradient(135deg, var(--color-accent-hover), #12551c);
+  background: #FAF9F6;
   transform: translateY(-2px);
   box-shadow: 0 8px 18px rgba(8, 65, 10, 0.26);
 }
@@ -240,7 +236,7 @@ img {
   letter-spacing: 0.02em;
   color: #ffffff;
   cursor: pointer;
-  background: linear-gradient(135deg, var(--color-accent), var(--color-primary));
+  background: #FAF9F6;
   border: 1px solid var(--color-primary);
   border-radius: 10px;
   padding: 13px 26px;
@@ -253,7 +249,7 @@ img {
 .hero-button:hover {
   transform: translateY(-2px);
   box-shadow: 0 10px 22px rgba(8, 65, 10, 0.28);
-  background: linear-gradient(135deg, var(--color-accent-hover), #12551c);
+  background: #FAF9F6;
 }
 
 section {
@@ -489,7 +485,7 @@ h2 {
   font-size: 0.95rem;
   font-weight: 600;
   color: #ffffff;
-  background: linear-gradient(135deg, var(--color-accent), var(--color-primary));
+  background: #FAF9F6;
   border: 1px solid var(--color-primary);
   border-radius: 10px;
   cursor: pointer;
@@ -500,7 +496,7 @@ h2 {
 }
 
 .submit-btn:hover {
-  background: linear-gradient(135deg, var(--color-accent-hover), #12551c);
+  background: #FAF9F6;
   color: #ffffff;
   box-shadow: 0 8px 18px rgba(23, 107, 36, 0.28);
   transform: translateY(-2px);
