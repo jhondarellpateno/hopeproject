@@ -21,15 +21,10 @@ $portalHomePage = [
     <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Homepage</title>
-    <link rel="stylesheet" href="../css/chat-2.css?v=54">
-
-<link rel="stylesheet" href="../css/manager-homepage.css?v=50">
-<link rel="stylesheet" href="../assets/css/global.css">
-
-<link rel="stylesheet" href="../assets/css/chat.css">
+    <title>Chat - H.O.P.E.</title>
+<link rel="stylesheet" href="../assets/css/chat-2.css">
 </head>
-<body>
+<body class="dashboard-page">
 <?php
 $manager_name = $manager_name ?? (string)($_SESSION['name'] ?? 'User');
 $has_profilepic = $has_profilepic ?? false;
@@ -140,7 +135,15 @@ $sidebar_role = (string)($_SESSION['user_type'] ?? 'User');
         </nav>
     </aside>
 
-    <div class="chat-container">
+    <main class="main-content">
+        <header class="dashboard-header">
+            <div class="header-titles">
+                <span class="header-badge">CHAT</span>
+                <h1 class="header-title">Messages</h1>
+                <p class="header-subtitle">Connect with your guidance counsellor.</p>
+            </div>
+        </header>
+        <div class="chat-container chat-workspace">
         <div class="chatprofile">
             <?php
             $chatprofileselection = "SELECT user_id,name,profilepic,last_activity FROM users WHERE user_id!='$user_id5' AND user_type='Guidancecounsellor'";
@@ -201,6 +204,8 @@ $sidebar_role = (string)($_SESSION['user_type'] ?? 'User');
             </form>
         </div>
 </div>
+        </div>
+    </main>
     <script src="../assets/js/chat.js" defer></script>
     <script src="../assets/js/animations.js" defer></script>
 </body>

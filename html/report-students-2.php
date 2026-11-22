@@ -21,12 +21,7 @@ $portalHomePage = [
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Teacher Homepage</title>
-    <link rel="stylesheet" href="../css/report-students-2.css?v=45">
-
-<link rel="stylesheet" href="../css/manager-homepage.css?v=50">
-<link rel="stylesheet" href="../assets/css/global.css">
-
-<link rel="stylesheet" href="../assets/css/reports.css">
+<link rel="stylesheet" href="../assets/css/report-students-2.css">
 </head>
 <body>
 <?php

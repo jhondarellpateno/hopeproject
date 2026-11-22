@@ -3,39 +3,89 @@
 <?php 
     include "mental-health-db.php";
     session_start();
-$portalRoleKey = strtolower(str_replace([' ', '-', '_'], '', (string)($_SESSION['user_type'] ?? '')));
-$portalHomePage = [
-    'teacher' => 'teacher-homepage.php',
-    'student' => 'student-homepage.php',
-    'manager' => 'manager-homepage.php',
-    'admin' => 'manager-homepage.php',
-    'guidancecounsellor' => 'guidance-counsellor-homepage.php',
-    'guidancecounselor' => 'guidance-counsellor-homepage.php'
-][$portalRoleKey] ?? '../index.php';
     if(!isset($_SESSION['user_id'])){
         header("Location: ../index.php");
         exit();
-     }
+    }
+    $roleKey = strtolower(str_replace([' ', '-', '_'], '', (string)($_SESSION['user_type'] ?? '')));
+    $portalHomePage = [
+        'teacher' => 'teacher-homepage.php',
+        'student' => 'student-homepage.php',
+        'manager' => 'manager-homepage.php',
+        'admin' => 'manager-homepage.php',
+        'guidancecounsellor' => 'guidance-counsellor-homepage.php',
+        'guidancecounselor' => 'guidance-counsellor-homepage.php'
+    ][$roleKey] ?? '../index.php';
+    if(!in_array($roleKey, ['manager','admin','teacher','guidancecounsellor','guidancecounselor'], true)){
+        header("Location: " . $portalHomePage);
+        exit();
+    }
+    $isTeacher = ($roleKey === 'teacher');
+    $isCounsellor = in_array($roleKey, ['guidancecounsellor','guidancecounselor'], true);
+    $user_id2 = (int)$_SESSION['user_id'];
+
+    $profile = "SELECT name, profilepic, user_type FROM users WHERE user_id='$user_id2'";
+    $profile2 = mysqli_query($conn, $profile);
+    $user_data = ($profile2 && mysqli_num_rows($profile2) > 0) ? mysqli_fetch_assoc($profile2) : [];
+    $sidebar_name = !empty($user_data['name']) ? $user_data['name'] : (!empty($_SESSION['name']) ? $_SESSION['name'] : 'User');
+    $sidebar_role = $isCounsellor ? 'GUIDANCE COUNSELLOR' : (!empty($user_data['user_type']) ? $user_data['user_type'] : (!empty($_SESSION['user_type']) ? $_SESSION['user_type'] : 'User'));
+    $has_profilepic = false;
+    $profilepic_src = "";
+    if (!empty($user_data['profilepic'])) {
+        $finfo = finfo_open();
+        $mime = $finfo ? @finfo_buffer($finfo, $user_data['profilepic'], FILEINFO_MIME_TYPE) : '';
+        if ($mime && strpos($mime, 'image/') === 0) {
+            $has_profilepic = true;
+            $profilepic_src = 'data: ' . $mime . ';base64,' . base64_encode($user_data['profilepic']);
+        }
+        if ($finfo) { finfo_close($finfo); }
+    }
+    $pending_count = 0;
+    if (in_array($roleKey, ['manager','admin'], true)) {
+        $pending_q = mysqli_query($conn, "SELECT COUNT(*) as cnt FROM users WHERE user_status = 'Pending' OR user_type = 'PENDING'");
+        $pending_count = $pending_q ? (int)(mysqli_fetch_assoc($pending_q)['cnt'] ?? 0) : 0;
+    }
+    $manager_name = $sidebar_name;
     ?>
     <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Guidance Counsellor Homepage</title>
-    <link rel="stylesheet" href="../css/appointments.css?v=57">
-
-<link rel="stylesheet" href="../css/manager-homepage.css?v=50">
-<link rel="stylesheet" href="../assets/css/global.css">
-<link rel="stylesheet" href="../assets/css/dashboard.css">
+    <title>Appointments - H.O.P.E.</title>
+<link rel="stylesheet" href="../assets/css/appointments.css">
 </head>
-<body>
-<?php
-$manager_name = $manager_name ?? (string)($_SESSION['name'] ?? 'User');
-$has_profilepic = $has_profilepic ?? false;
-$profilepic_src = $profilepic_src ?? '';
-$pending_count = $pending_count ?? 0;
-$user_id2 = $user_id2 ?? ($_SESSION['user_id'] ?? 0);
-$sidebar_role = (string)($_SESSION['user_type'] ?? 'User');
-?><aside class="sidebar">
+<body class="dashboard-page">
+<?php if (!empty($isTeacher)): ?>
+    <aside class="sidebar">
+        <div class="sidebar-brand"><a href="teacher-homepage.php" class="brand-link"><img src="../images/hope-logo.png" alt="H.O.P.E. Logo" class="sidebar-logo"></a></div>
+        <div class="sidebar-user"><div class="user-avatar-sm"><?php if (!empty($has_profilepic)): ?><img src="<?= htmlspecialchars($profilepic_src, ENT_QUOTES) ?>" alt="<?= htmlspecialchars($sidebar_name) ?>"><?php else: ?><span class="avatar-initials"><?= strtoupper(substr($sidebar_name, 0, 1)) ?></span><?php endif; ?></div><div class="user-details"><h4 class="user-name"><?= htmlspecialchars($sidebar_name) ?></h4><span class="user-role">Teacher</span></div></div>
+        <nav class="sidebar-nav"><span class="nav-section-title">MAIN NAVIGATION</span><ul class="nav-list">
+            <li><a href="teacher-homepage.php" class="nav-item"><svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg><span>Home</span></a></li>
+            <li><a href="students.php" class="nav-item"><svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg><span>Students</span></a></li>
+            <li><a href="reports.php" class="nav-item"><svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg><span>Reports</span></a></li>
+            <li><a href="appointments.php" class="nav-item active"><svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg><span>Appointments</span></a></li>
+            <li><a href="chat.php" class="nav-item"><svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg><span>Chat</span></a></li>
+        </ul><span class="nav-section-title">ACCOUNT</span><ul class="nav-list">
+            <li><a href="user-update.php?user_id=<?= (int)$user_id2 ?>" class="nav-item"><svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg><span>Edit Profile</span></a></li>
+            <li><a href="mental-health-logout.php" class="nav-item nav-logout"><svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg><span>Log Out</span></a></li>
+        </ul></nav>
+    </aside>
+<?php elseif (!empty($isCounsellor)): ?>
+    <aside class="sidebar">
+        <div class="sidebar-brand"><a href="guidance-counsellor-homepage.php" class="brand-link"><img src="../images/hope-logo.png" alt="H.O.P.E. Logo" class="sidebar-logo"></a></div>
+        <div class="sidebar-user"><div class="user-avatar-sm"><?php if (!empty($has_profilepic)): ?><img src="<?= htmlspecialchars($profilepic_src, ENT_QUOTES) ?>" alt="<?= htmlspecialchars($sidebar_name) ?>"><?php else: ?><span class="avatar-initials"><?= strtoupper(substr($sidebar_name, 0, 1)) ?></span><?php endif; ?></div><div class="user-details"><h4 class="user-name"><?= htmlspecialchars($sidebar_name) ?></h4><span class="user-role">GUIDANCE COUNSELLOR</span></div></div>
+        <nav class="sidebar-nav"><span class="nav-section-title">MAIN NAVIGATION</span><ul class="nav-list">
+            <li><a href="guidance-counsellor-homepage.php" class="nav-item"><svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg><span>Home</span></a></li>
+            <li><a href="students.php" class="nav-item"><svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg><span>Students</span></a></li>
+            <li><a href="reports.php" class="nav-item"><svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg><span>Reports</span></a></li>
+            <li><a href="appointments.php" class="nav-item active"><svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg><span>Appointments</span></a></li>
+            <li><a href="chat.php" class="nav-item"><svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg><span>Chat</span></a></li>
+        </ul><span class="nav-section-title">ACCOUNT</span><ul class="nav-list">
+            <li><a href="user-update.php?user_id=<?= (int)$user_id2 ?>" class="nav-item"><svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg><span>Edit Profile</span></a></li>
+            <li><a href="mental-health-logout.php" class="nav-item nav-logout"><svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg><span>Log Out</span></a></li>
+        </ul></nav>
+    </aside>
+<?php else: ?>
+    <aside class="sidebar">
         <div class="sidebar-brand">
             <a href="<?= htmlspecialchars($portalHomePage, ENT_QUOTES) ?>" class="brand-link">
                 <img src="../images/hope-logo.png" alt="H.O.P.E. Logo" class="sidebar-logo">
@@ -137,30 +187,17 @@ $sidebar_role = (string)($_SESSION['user_type'] ?? 'User');
             </ul>
         </nav>
     </aside>
-    <br>
-    <br>
-    <br>
-    <br>
-    <br>
-    <br>
-    <br>
-    <br>
-    <br>
-<div class="appointmentdata">
-        <div class="appointmentdata2">
-
-        <?php
-    include "mental-health-db.php";
-    ?>
-    <br>
-    <br>
-    <br>
-    <br>
-    <br>
-    <br>
-    <br>
-    <br>
-<div class="searchcontainer">
+<?php endif; ?>
+    <main class="main-content">
+        <header class="dashboard-header">
+            <div class="header-titles">
+                <span class="header-badge">APPOINTMENTS</span>
+                <h1 class="header-title">Appointments</h1>
+                <p class="header-subtitle">Review scheduled appointments and connect with students.</p>
+            </div>
+        </header>
+        <section class="page-section">
+            <div class="search-card searchcontainer">
     <div class="searchbar">
         <form method="POST">
     <input type="text" name="search1" class="search1" placeholder="Search">
@@ -198,9 +235,7 @@ $startingrecord = ($page - 1) * $limit;
       <p class="p">Appointment Date: <?= $row['appointmentdate'] ?></p>
       <p class="p">Date Created: <?= $row['date_created'] ?></p>
     </div>
-      <a class="chatreport" name = "edit" href="report-chat.php?user_id=<?=$row['user_id']?>">Chat</a>
-      <a class="delete" href="appointmentdelete.php?appointment_id=<?=$row['appointment_id']?>" onclick
-        ="return confirm('Delete this report?')">🗑</a>
+      <a class="chatreport" name="edit" href="report-chat.php?user_id=<?= (int)$row['user_id'] ?>">Chat</a>
         <div class="pages">
         <?php $count_sql = "SELECT COUNT(*) AS total FROM appointments WHERE name LIKE '%$search1%'";
               $count_result = $conn-> query($count_sql);
@@ -233,9 +268,7 @@ $startingrecord = ($page - 1) * $limit;
       <p class="p">Appointment Date: <?= $row['appointmentdate'] ?></p>
       <p class="p">Date Created: <?= $row['date_created'] ?></p>
            </div>
-           <a class="chatreport" name = "edit" href="report-chat.php?user_id=<?=$row['user_id']?>">Chat</a>
-      <a class="delete" href="appointmentdelete.php?appointment_id=<?=$row['appointment_id']?>" onclick
-        ="return confirm('Delete this report?')">🗑</a>
+           <a class="chatreport" name="edit" href="report-chat.php?user_id=<?= (int)$row['user_id'] ?>">Chat</a>
         <div class="pages">
         <?php $count_sql = "SELECT COUNT(*) AS total FROM appointments";
               $count_result = $conn-> query($count_sql);
@@ -248,7 +281,9 @@ $startingrecord = ($page - 1) * $limit;
         <?php } ?>
               </div>
         <?php } } ?>
-</div>
+            </div>
+        </section>
+    </main>
     <script src="../assets/js/animations.js" defer></script>
 </body>
     </html>

@@ -21,9 +21,7 @@ $portalHomePage = [
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Guidance Counsellor Homepage</title>
-    <link rel="stylesheet" href="../css/students-2.css?v=58">
-<link rel="stylesheet" href="../assets/css/global.css">
-<link rel="stylesheet" href="../assets/css/reports.css">
+<link rel="stylesheet" href="../assets/css/students-2.css">
 </head>
 <body>
 <nav class="navbar">

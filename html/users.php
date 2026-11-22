@@ -14,10 +14,13 @@ if (!isset($_SESSION['user_id'])) {
     header("Location: ../index.php");
     exit();
 }
+if (!in_array($portalRoleKey, ['manager', 'admin'], true)) {
+    header("Location: " . $portalHomePage);
+    exit();
+}
 
 $user_id2 = $_SESSION['user_id'];
 
-// Retrieve logged-in manager profile
 $profile = "SELECT name, email, profilepic FROM users WHERE user_id='$user_id2'";
 $profile2 = mysqli_query($conn, $profile);
 $user_data = ($profile2 && mysqli_num_rows($profile2) > 0) ? mysqli_fetch_assoc($profile2) : [];
@@ -35,7 +38,6 @@ if (!empty($user_data['profilepic'])) {
     }
 }
 
-// Pending count for badge
 $pending_q = mysqli_query($conn, "SELECT COUNT(*) as cnt FROM users WHERE user_status = 'Pending' OR user_type = 'PENDING'");
 $pending_count = $pending_q ? mysqli_fetch_assoc($pending_q)['cnt'] : 0;
 ?>
@@ -44,16 +46,11 @@ $pending_count = $pending_q ? mysqli_fetch_assoc($pending_q)['cnt'] : 0;
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Users &amp; Approvals - H ♡ P E</title>
-    <link rel="stylesheet" href="../css/manager-homepage.css?v=50">
-    <link rel="stylesheet" href="../css/portal-pages.css?v=2">
-
-<link rel="stylesheet" href="../assets/css/global.css">
-
+    <title>Users - H.O.P.E.</title>
 <link rel="stylesheet" href="../assets/css/users.css">
 </head>
 <body>
-    <!-- Left-Side Navigation Bar -->
+    
     <?php
 $manager_name = $manager_name ?? (string)($_SESSION['name'] ?? 'User');
 $has_profilepic = $has_profilepic ?? false;
@@ -104,7 +101,7 @@ $sidebar_role = (string)($_SESSION['user_type'] ?? 'User');
                             <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
                             <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
                         </svg>
-                        <span>Users &amp; Approvals</span>
+                        <span>Users</span>
                         <?php if (!empty($pending_count)): ?>
                             <span class="nav-counter"><?= $pending_count ?></span>
                         <?php endif; ?>
@@ -164,14 +161,14 @@ $sidebar_role = (string)($_SESSION['user_type'] ?? 'User');
         </nav>
     </aside>
 
-    <!-- Main Content Area -->
+    
     <main class="main-content">
-        <!-- Page Header -->
+        
         <header class="dashboard-header">
             <div class="header-titles">
-                <span class="header-badge">⦿ MANAGEMENT</span>
-                <h1 class="header-title">Users &amp; Approvals</h1>
-                <p class="header-subtitle">Review, approve, and manage all registered accounts on the platform.</p>
+                <span class="header-badge">MANAGEMENT</span>
+                <h1 class="header-title">Users</h1>
+                <p class="header-subtitle">Review and manage all registered accounts on the platform.</p>
             </div>
             <div class="header-actions">
                 <?php if ($pending_count > 0): ?>
@@ -182,29 +179,13 @@ $sidebar_role = (string)($_SESSION['user_type'] ?? 'User');
                 <?php else: ?>
                 <div class="status-indicator">
                     <span class="status-dot"></span>
-                    <span>All Approved</span>
+                    <span>All Active</span>
                 </div>
                 <?php endif; ?>
             </div>
         </header>
 
-        <!-- Search Card -->
-        <section class="page-section">
-            <div class="card search-card">
-                <form method="POST" class="portal-search-form">
-                    <div class="search-input-wrap">
-                        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <circle cx="11" cy="11" r="8"></circle>
-                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                        </svg>
-                        <input type="text" name="search1" class="portal-search-input" placeholder="Search users by name…" value="<?= isset($_POST['search1']) ? htmlspecialchars($_POST['search1']) : '' ?>">
-                    </div>
-                    <button type="submit" class="btn-primary">Search</button>
-                </form>
-            </div>
-        </section>
-
-        <!-- Users Grid Card -->
+        
         <section class="page-section">
             <div class="card">
                 <div class="card-header">
@@ -243,8 +224,6 @@ $sidebar_role = (string)($_SESSION['user_type'] ?? 'User');
                     $finfo = finfo_open();
                     $mime = @finfo_buffer($finfo, $row['profilepic'], FILEINFO_MIME_TYPE);
                     $has_pic = $mime && strpos($mime, 'image/') === 0;
-                    $status_class = ($row['user_status'] === 'Pending' || $row['user_type'] === 'PENDING') ? 'status-pending' : 'status-approved';
-                    $status_label = ($row['user_status'] === 'Pending' || $row['user_type'] === 'PENDING') ? 'Pending' : ($row['user_status'] ?? 'Approved');
                 ?>
                     <div class="portal-card" data-user-name="<?= htmlspecialchars($row['name'], ENT_QUOTES) ?>" data-user-role="<?= htmlspecialchars($row['user_type'], ENT_QUOTES) ?>">
                         <div class="portal-card-avatar">
@@ -253,7 +232,6 @@ $sidebar_role = (string)($_SESSION['user_type'] ?? 'User');
                             <?php else: ?>
                                 <div class="avatar-placeholder"><?= strtoupper(substr($row['name'], 0, 1)) ?></div>
                             <?php endif; ?>
-                            <span class="portal-status-badge <?= $status_class ?>"><?= htmlspecialchars($status_label) ?></span>
                         </div>
                         <div class="portal-card-info">
                             <h3 class="portal-card-name"><?= htmlspecialchars($row['name']) ?></h3>
@@ -264,13 +242,14 @@ $sidebar_role = (string)($_SESSION['user_type'] ?? 'User');
                             </div>
                         </div>
                         <div class="portal-card-actions">
+                            <!-- Manage Access Button -->
                             <a href="user-update.php?user_id=<?= $row['user_id'] ?>" class="btn-manage">Manage Access</a>
                         </div>
                     </div>
                 <?php } ?>
                 </div>
 
-                <!-- Pagination -->
+                
                 <?php
                 $count_result = mysqli_query($conn, $count_sql);
                 $count_row = mysqli_fetch_assoc($count_result);

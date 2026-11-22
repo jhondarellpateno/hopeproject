@@ -14,6 +14,10 @@ if (!isset($_SESSION['user_id'])) {
     header("Location: ../index.php");
     exit();
 }
+if (!in_array($portalRoleKey, ['manager', 'admin'], true)) {
+    header("Location: " . $portalHomePage);
+    exit();
+}
 
 $user_id2 = $_SESSION['user_id'];
 
@@ -45,10 +49,8 @@ $teachers_total = $teachers_total_q ? mysqli_fetch_assoc($teachers_total_q)['cnt
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Teachers - H ♡ P E</title>
-    <link rel="stylesheet" href="../css/manager-homepage.css?v=50">
-    <link rel="stylesheet" href="../css/portal-pages.css?v=2">
-<link rel="stylesheet" href="../assets/css/global.css">
+    <title>Teachers - H.O.P.E.</title>
+<link rel="stylesheet" href="../assets/css/teachers.css">
 </head>
 <body>
     <?php
@@ -164,7 +166,7 @@ $sidebar_role = (string)($_SESSION['user_type'] ?? 'User');
     <main class="main-content">
         <header class="dashboard-header">
             <div class="header-titles">
-                <span class="header-badge">⦿ FACULTY</span>
+                <span class="header-badge">FACULTY</span>
                 <h1 class="header-title">Teachers</h1>
                 <p class="header-subtitle">View and manage all faculty members registered in the system.</p>
             </div>
@@ -176,7 +178,7 @@ $sidebar_role = (string)($_SESSION['user_type'] ?? 'User');
             </div>
         </header>
 
-        <!-- Search Card -->
+        
         <section class="page-section">
             <div class="card search-card">
                 <form method="POST" class="portal-search-form">
@@ -185,14 +187,14 @@ $sidebar_role = (string)($_SESSION['user_type'] ?? 'User');
                             <circle cx="11" cy="11" r="8"></circle>
                             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                         </svg>
-                        <input type="text" name="search1" class="portal-search-input" placeholder="Search teachers by name…" value="<?= isset($_POST['search1']) ? htmlspecialchars($_POST['search1']) : '' ?>">
+                        <input type="text" name="search1" class="portal-search-input" placeholder="Search teachers by name..." value="<?= isset($_POST['search1']) ? htmlspecialchars($_POST['search1']) : '' ?>">
                     </div>
                     <button type="submit" class="btn-primary">Search</button>
                 </form>
             </div>
         </section>
 
-        <!-- Teachers Grid -->
+        
         <section class="page-section">
             <div class="card">
                 <div class="card-header">
@@ -221,8 +223,6 @@ $sidebar_role = (string)($_SESSION['user_type'] ?? 'User');
                     $finfo = finfo_open();
                     $mime = @finfo_buffer($finfo, $row['profilepic'], FILEINFO_MIME_TYPE);
                     $has_pic = $mime && strpos($mime, 'image/') === 0;
-                    $status_label = $row['user_status'] ?? 'Approved';
-                    $status_class = ($status_label === 'Pending') ? 'status-pending' : 'status-approved';
                 ?>
                     <div class="portal-card">
                         <div class="portal-card-avatar">
@@ -231,7 +231,6 @@ $sidebar_role = (string)($_SESSION['user_type'] ?? 'User');
                             <?php else: ?>
                                 <div class="avatar-placeholder"><?= strtoupper(substr($row['name'], 0, 1)) ?></div>
                             <?php endif; ?>
-                            <span class="portal-status-badge <?= $status_class ?>"><?= htmlspecialchars($status_label) ?></span>
                         </div>
                         <div class="portal-card-info">
                             <h3 class="portal-card-name"><?= htmlspecialchars($row['name']) ?></h3>
@@ -241,15 +240,14 @@ $sidebar_role = (string)($_SESSION['user_type'] ?? 'User');
                                 <span class="meta-item"><?= htmlspecialchars($row['sex']) ?></span>
                             </div>
                         </div>
-                        <div class="portal-card-actions">
-                            <a href="user-update.php?user_id=<?= $row['user_id'] ?>" class="btn-manage">Edit Profile</a>
-                            <a href="user-delete.php?user_id=<?= $row['user_id'] ?>&amp;return_to=teachers.php" class="btn-delete" onclick="return confirm('Delete this teacher?')">Remove</a>
+                        <div class="portal-card-actions"><!-- Edit Profile Button --><!-- Remove User Button -->
+
                         </div>
                     </div>
                 <?php } ?>
                 </div>
 
-                <!-- Pagination -->
+                
                 <?php
                 $count_result = mysqli_query($conn, $count_sql);
                 $count_row = mysqli_fetch_assoc($count_result);

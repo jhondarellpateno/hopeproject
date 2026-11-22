@@ -1,28 +1,49 @@
 <?php
 include "mental-health-db.php";
 session_start();
-$portalRoleKey = strtolower(str_replace([' ', '-', '_'], '', (string)($_SESSION['user_type'] ?? '')));
-$portalHomePage = [
-    'teacher' => 'teacher-homepage.php',
-    'student' => 'student-homepage.php',
-    'manager' => 'manager-homepage.php',
-    'admin' => 'manager-homepage.php',
-    'guidancecounsellor' => 'guidance-counsellor-homepage.php',
-    'guidancecounselor' => 'guidance-counsellor-homepage.php'
-][$portalRoleKey] ?? '../index.php';
+
 if (!isset($_SESSION['user_id'])) {
     header("Location: ../index.php");
     exit();
 }
 
-$user_id2 = $_SESSION['user_id'];
+$user_id2 = (int) $_SESSION['user_id'];
+$portalRoleKey = strtolower(str_replace([' ', '-', '_'], '', (string)($_SESSION['user_type'] ?? '')));
+$portalHomePage = [
+    'teacher' => 'teacher-homepage.php',
+    'student' => 'student-homepage.php',
+    'member' => 'student-homepage.php',
+    'manager' => 'manager-homepage.php',
+    'admin' => 'manager-homepage.php',
+    'guidancecounsellor' => 'guidance-counsellor-homepage.php',
+    'guidancecounselor' => 'guidance-counsellor-homepage.php'
+][$portalRoleKey] ?? '../index.php';
+$isManagerViewer = in_array($portalRoleKey, ['manager', 'admin'], true);
+$isTeacherViewer = ($portalRoleKey === 'teacher');
+$isStudentViewer = in_array($portalRoleKey, ['student', 'member'], true);
+$isCounsellorViewer = in_array($portalRoleKey, ['guidancecounsellor', 'guidancecounselor'], true);
 
-// Profile for sidebar
-$profile = "SELECT name, email, profilepic FROM users WHERE user_id='$user_id2'";
+$target_user_id = isset($_GET['user_id']) ? (int) $_GET['user_id'] : $user_id2;
+if (!$isManagerViewer && $target_user_id !== $user_id2) {
+    header("Location: " . $portalHomePage);
+    exit();
+}
+
+$profile = "SELECT name, email, profilepic, user_type FROM users WHERE user_id='$user_id2'";
 $profile2 = mysqli_query($conn, $profile);
 $user_data = ($profile2 && mysqli_num_rows($profile2) > 0) ? mysqli_fetch_assoc($profile2) : [];
 
-$manager_name = !empty($user_data['name']) ? $user_data['name'] : (!empty($_SESSION['name']) ? $_SESSION['name'] : 'Manager');
+$viewer_name = !empty($user_data['name']) ? $user_data['name'] : (!empty($_SESSION['name']) ? $_SESSION['name'] : 'User');
+$viewer_role_label = !empty($user_data['user_type']) ? $user_data['user_type'] : (!empty($_SESSION['user_type']) ? $_SESSION['user_type'] : 'User');
+if ($isCounsellorViewer) {
+    $viewer_role_label = 'GUIDANCE COUNSELLOR';
+} elseif ($isTeacherViewer) {
+    $viewer_role_label = 'Teacher';
+} elseif ($isStudentViewer) {
+    $viewer_role_label = 'Student';
+} elseif ($isManagerViewer) {
+    $viewer_role_label = 'Manager';
+}
 
 $has_profilepic = false;
 $profilepic_src = "";
@@ -35,22 +56,30 @@ if (!empty($user_data['profilepic'])) {
     }
 }
 
-$pending_q = mysqli_query($conn, "SELECT COUNT(*) as cnt FROM users WHERE user_status = 'Pending' OR user_type = 'PENDING'");
-$pending_count = $pending_q ? mysqli_fetch_assoc($pending_q)['cnt'] : 0;
+$pending_count = 0;
+if ($isManagerViewer) {
+    $pending_q = mysqli_query($conn, "SELECT COUNT(*) as cnt FROM users WHERE user_status = 'Pending' OR user_type = 'PENDING'");
+    $pending_count = $pending_q ? (int)(mysqli_fetch_assoc($pending_q)['cnt'] ?? 0) : 0;
+}
 
-// Target user being edited
-$edit_user_id = isset($_GET['user_id']) ? (int)$_GET['user_id'] : $user_id2;
+$edit_user_id = $target_user_id;
 
-// Handle form submit
 if (isset($_POST['updatebutton'])) {
-    $name       = mysqli_real_escape_string($conn, $_POST['name']);
-    $email      = mysqli_real_escape_string($conn, $_POST['email']);
-    $age        = mysqli_real_escape_string($conn, $_POST['age']);
-    $sex        = mysqli_real_escape_string($conn, $_POST['sex']);
-    $address    = mysqli_real_escape_string($conn, $_POST['address']);
-    $dob        = mysqli_real_escape_string($conn, $_POST['dob']);
-    $contactno  = mysqli_real_escape_string($conn, $_POST['contactno']);
-    $usertype   = mysqli_real_escape_string($conn, $_POST['usertype']);
+    $requested_user_id = isset($_POST['user_id']) ? (int) $_POST['user_id'] : (isset($_GET['user_id']) ? (int) $_GET['user_id'] : $user_id2);
+    if (!$isManagerViewer && $requested_user_id !== $user_id2) {
+        header("Location: " . $portalHomePage);
+        exit();
+    }
+    $edit_user_id = $requested_user_id;
+
+    $name       = mysqli_real_escape_string($conn, $_POST['name'] ?? '');
+    $email      = mysqli_real_escape_string($conn, $_POST['email'] ?? '');
+    $age        = mysqli_real_escape_string($conn, $_POST['age'] ?? '');
+    $sex        = mysqli_real_escape_string($conn, $_POST['sex'] ?? '');
+    $address    = mysqli_real_escape_string($conn, $_POST['address'] ?? '');
+    $dob        = mysqli_real_escape_string($conn, $_POST['dob'] ?? '');
+    $contactno  = mysqli_real_escape_string($conn, $_POST['contactno'] ?? '');
+    $usertype   = mysqli_real_escape_string($conn, $_POST['usertype'] ?? '');
     $user_status = "Approved";
 
     if (!empty($_FILES['profilepic']['tmp_name'])) {
@@ -65,7 +94,6 @@ if (isset($_POST['updatebutton'])) {
     exit();
 }
 
-// Fetch target user data
 $result = mysqli_query($conn, "SELECT * FROM users WHERE user_id='$edit_user_id'");
 $row = mysqli_fetch_assoc($result);
 
@@ -83,23 +111,11 @@ if (!empty($row['profilepic'])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit Profile - H ♡ P E</title>
-    <link rel="stylesheet" href="../css/manager-homepage.css?v=50">
-    <link rel="stylesheet" href="../css/portal-pages.css?v=2">
-
-<link rel="stylesheet" href="../assets/css/global.css">
-
-<link rel="stylesheet" href="../assets/css/users.css">
+    <title>Edit Profile - H.O.P.E.</title>
+<link rel="stylesheet" href="../assets/css/user-update.css">
 </head>
 <body>
-    <?php
-$manager_name = $manager_name ?? (string)($_SESSION['name'] ?? 'User');
-$has_profilepic = $has_profilepic ?? false;
-$profilepic_src = $profilepic_src ?? '';
-$pending_count = $pending_count ?? 0;
-$user_id2 = $user_id2 ?? ($_SESSION['user_id'] ?? 0);
-$sidebar_role = (string)($_SESSION['user_type'] ?? 'User');
-?><aside class="sidebar">
+    <aside class="sidebar">
         <div class="sidebar-brand">
             <a href="<?= htmlspecialchars($portalHomePage, ENT_QUOTES) ?>" class="brand-link">
                 <img src="../images/hope-logo.png" alt="H.O.P.E. Logo" class="sidebar-logo">
@@ -109,92 +125,56 @@ $sidebar_role = (string)($_SESSION['user_type'] ?? 'User');
         <div class="sidebar-user">
             <div class="user-avatar-sm">
                 <?php if (!empty($has_profilepic)): ?>
-                    <img src="<?= $profilepic_src ?>" alt="<?= htmlspecialchars($manager_name) ?>">
+                    <img src="<?= htmlspecialchars($profilepic_src, ENT_QUOTES) ?>" alt="<?= htmlspecialchars($viewer_name) ?>">
                 <?php else: ?>
-                    <span class="avatar-initials"><?= strtoupper(substr($manager_name, 0, 1)) ?></span>
+                    <span class="avatar-initials"><?= strtoupper(substr($viewer_name, 0, 1)) ?></span>
                 <?php endif; ?>
             </div>
             <div class="user-details">
-                <h4 class="user-name"><?= htmlspecialchars($manager_name) ?></h4>
-                <span class="user-role"><?= htmlspecialchars($sidebar_role) ?></span>
+                <h4 class="user-name"><?= htmlspecialchars($viewer_name) ?></h4>
+                <span class="user-role"><?= htmlspecialchars($viewer_role_label) ?></span>
             </div>
         </div>
 
         <nav class="sidebar-nav">
             <span class="nav-section-title">MAIN NAVIGATION</span>
             <ul class="nav-list">
-                <li>
-                    <a href="<?= htmlspecialchars($portalHomePage, ENT_QUOTES) ?>" class="nav-item">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="3" y="3" width="7" height="7"></rect>
-                            <rect x="14" y="3" width="7" height="7"></rect>
-                            <rect x="14" y="14" width="7" height="7"></rect>
-                            <rect x="3" y="14" width="7" height="7"></rect>
-                        </svg>
-                        <span>Dashboard</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="users.php" class="nav-item">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                            <circle cx="9" cy="7" r="4"></circle>
-                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                        </svg>
-                        <span>Users &amp; Approvals</span>
-                        <?php if (!empty($pending_count)): ?>
-                            <span class="nav-counter"><?= $pending_count ?></span>
-                        <?php endif; ?>
-                    </a>
-                </li>
-                <li>
-                    <a href="guidance-counsellors.php" class="nav-item">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                            <circle cx="12" cy="7" r="4"></circle>
-                        </svg>
-                        <span>Guidance Counsellors</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="students.php" class="nav-item">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
-                            <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
-                        </svg>
-                        <span>Students</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="teachers.php" class="nav-item">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-                            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-                        </svg>
-                        <span>Teachers</span>
-                    </a>
-                </li>
+                <?php if ($isTeacherViewer): ?>
+                <li><a href="teacher-homepage.php" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg><span>Home</span></a></li>
+                <li><a href="students.php" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg><span>Students</span></a></li>
+                <li><a href="reports.php" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg><span>Reports</span></a></li>
+                <li><a href="appointments.php" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg><span>Appointments</span></a></li>
+                <li><a href="chat.php" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg><span>Chat</span></a></li>
+                <?php elseif ($isStudentViewer): ?>
+                <li><a href="student-homepage.php" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg><span>Dashboard</span></a></li>
+                <li><a href="chat.php" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg><span>Chat Support</span></a></li>
+                <li><a href="book-an-appointment.php" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg><span>Appointments</span></a></li>
+                <?php elseif ($isCounsellorViewer): ?>
+                <li><a href="guidance-counsellor-homepage.php" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg><span>Home</span></a></li>
+                <li><a href="students.php" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg><span>Students</span></a></li>
+                <li><a href="reports.php" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg><span>Reports</span></a></li>
+                <li><a href="appointments.php" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg><span>Appointments</span></a></li>
+                <li><a href="chat.php" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg><span>Chat</span></a></li>
+                <?php else: ?>
+                <li><a href="manager-homepage.php" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg><span>Dashboard</span></a></li>
+                <li><a href="users.php" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg><span>Users &amp; Approvals</span><?php if (!empty($pending_count)): ?><span class="nav-counter"><?= $pending_count ?></span><?php endif; ?></a></li>
+                <li><a href="guidance-counsellors.php" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg><span>Guidance Counsellors</span></a></li>
+                <li><a href="students.php" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg><span>Students</span></a></li>
+                <li><a href="teachers.php" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg><span>Teachers</span></a></li>
+                <?php endif; ?>
             </ul>
 
             <span class="nav-section-title">ACCOUNT</span>
             <ul class="nav-list">
                 <li>
                     <a href="user-update.php?user_id=<?= $user_id2 ?>" class="nav-item active">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                        </svg>
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
                         <span>Edit Profile</span>
                     </a>
                 </li>
                 <li>
                     <a href="mental-health-logout.php" class="nav-item nav-logout">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                            <polyline points="16 17 21 12 16 7"></polyline>
-                            <line x1="21" y1="12" x2="9" y2="12"></line>
-                        </svg>
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
                         <span>Log Out</span>
                     </a>
                 </li>
@@ -205,12 +185,12 @@ $sidebar_role = (string)($_SESSION['user_type'] ?? 'User');
     <main class="main-content">
         <header class="dashboard-header">
             <div class="header-titles">
-                <span class="header-badge">⦿ ACCOUNT</span>
+                <span class="header-badge">ACCOUNT</span>
                 <h1 class="header-title">Edit Profile</h1>
                 <p class="header-subtitle">Update user account details, role assignment, and profile picture.</p>
             </div>
-            <div class="header-actions">
-                <a href="manager-homepage.php" class="btn-profile-quick">&larr; Back to Dashboard</a>
+            <div class="header-actions"><!-- Back to Dashboard Button -->
+
             </div>
         </header>
 
@@ -222,7 +202,7 @@ $sidebar_role = (string)($_SESSION['user_type'] ?? 'User');
                 </div>
 
                 <div class="update-card-body">
-                    <!-- Current Avatar Preview -->
+                    
                     <div class="update-avatar-col">
                         <?php if ($edit_pic_src): ?>
                             <img src="<?= $edit_pic_src ?>" alt="Profile" class="update-avatar-img">
@@ -235,7 +215,7 @@ $sidebar_role = (string)($_SESSION['user_type'] ?? 'User');
                         <span class="meta-pill"><?= htmlspecialchars($row['user_type'] ?? '') ?></span>
                     </div>
 
-                    <!-- Edit Form -->
+                    
                     <div class="update-form-col">
                         <form method="POST" enctype="multipart/form-data" class="update-form">
                             <div class="form-row">
@@ -295,12 +275,12 @@ $sidebar_role = (string)($_SESSION['user_type'] ?? 'User');
                                 <span class="form-hint">Leave blank to keep the current photo.</span>
                             </div>
 
-                            <div class="form-actions">
-                                <button type="submit" name="updatebutton" class="btn-primary">
+                            <div class="form-actions"><!-- Save Profile Button -->
+
                                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
                                     Save Changes
-                                </button>
-                                <a href="users.php" class="btn-secondary">Cancel</a>
+                                </button><!-- Cancel Button -->
+
                             </div>
                         </form>
                     </div>

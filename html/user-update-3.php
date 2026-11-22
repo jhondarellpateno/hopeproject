@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Teacher Homepage</title>
-    <link rel="stylesheet" href="../css/user-update-3.css?v=46">
+<link rel="stylesheet" href="../assets/css/user-update-3.css">
 </head>
 <body>
 <nav class="navbar">

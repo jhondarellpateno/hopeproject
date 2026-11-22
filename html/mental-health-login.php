@@ -37,10 +37,9 @@ $password = $_POST['password'];
     exit();
 }
     else {
-    echo '<script>
-    window.location.href = "mentalhospitalhomepage.php";
-    alert("Login failed, Invalid email or password")</script>';
-}
+        echo '<script>alert("Login failed. Invalid email or password."); window.location.href = "mental-health-login.php";</script>';
+        exit();
+    }
 }
 ?>
 <!doctype html>
@@ -49,8 +48,7 @@ $password = $_POST['password'];
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - H.O.P.E.</title>
-    <link rel="stylesheet" href="../assets/css/global.css">
-    <link rel="stylesheet" href="../assets/css/auth.css">
+<link rel="stylesheet" href="../assets/css/mental-health-login.css">
 </head>
 <body class="auth-page">
     <nav class="navbar">

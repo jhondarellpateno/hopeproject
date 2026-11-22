@@ -1,21 +1,34 @@
+<?php
+session_start();
+if (!isset($_SESSION['user_id'])) {
+    header("Location: mental-health-login.php");
+    exit();
+}
+$roleKey = strtolower(str_replace([' ', '-', '_'], '', (string) ($_SESSION['user_type'] ?? '')));
+$portalHomePage = [
+    'teacher' => 'teacher-homepage.php',
+    'student' => 'student-homepage.php',
+    'manager' => 'manager-homepage.php',
+    'admin' => 'manager-homepage.php',
+    'guidancecounsellor' => 'guidance-counsellor-homepage.php',
+    'guidancecounselor' => 'guidance-counsellor-homepage.php',
+][$roleKey] ?? '../index.php';
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rehab Management System</title>
-    <link rel="stylesheet" href="../css/user-update-style.css?v=36">
+    <title>Edit Profile - H.O.P.E.</title>
+<link rel="stylesheet" href="../assets/css/user-update-2.css">
 </head>
 <body>
 <nav class="navbar">
       <div class="nav-container">
-        <img src="../images/hope-logo.png" alt="Logo" class="logo" />
+        <a class="portal-brand-link" href="<?= htmlspecialchars($portalHomePage, ENT_QUOTES) ?>"><img src="../images/hope-logo.png" alt="Logo" class="logo" /></a>
         <div class="nav-container2">
         <ul>
-          <li><a href="doctorhomepage.php">Home</a></li>
-          <li><a href="doctors.php">Doctors</a></li>
-          <li><a href="patients.php">Patients</a></li>
-          <li><a href="#contact">Contact Us</a></li>
+          <li><a href="<?= htmlspecialchars($portalHomePage, ENT_QUOTES) ?>">Home</a></li>
           <li><a href="mental-health-logout.php">Log Out</a></li>
         </ul>
 </div>

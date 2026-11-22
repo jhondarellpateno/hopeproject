@@ -14,6 +14,10 @@ $portalHomePage = [
     'guidancecounsellor' => 'guidance-counsellor-homepage.php',
     'guidancecounselor' => 'guidance-counsellor-homepage.php'
 ][$portalRoleKey] ?? '../index.php';
+if (!in_array($portalRoleKey, ['manager', 'admin'], true)) {
+    header("Location: " . $portalHomePage);
+    exit();
+}
 $user_id3 = $_SESSION['user_id'];
 ?>
 <!DOCTYPE html>
@@ -22,12 +26,7 @@ $user_id3 = $_SESSION['user_id'];
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Rehab Management System</title>
-    <link rel="stylesheet" href="../css/transactions.css?v=40">
-
-<link rel="stylesheet" href="../css/manager-homepage.css?v=50">
-<link rel="stylesheet" href="../assets/css/global.css">
-
-<link rel="stylesheet" href="../assets/css/reports.css">
+<link rel="stylesheet" href="../assets/css/transactions.css">
 </head>
 <body>
 <?php
@@ -169,9 +168,9 @@ $startingrecord = ($page - 1) * $limit;
       <p class="p">Appointment Date: <?= $row['appointmentdate'] ?></p>
       <p class="p">Transaction Date: <?= $row['transaction_date'] ?></p>
     </div>
-      <a class="edit" name = "edit" href="user-update.php?user_id=<?=$row['user_id']?>">🖋</a>
+      <a class="edit" name = "edit" href="user-update.php?user_id=<?=$row['user_id']?>"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg></a>
       <a class="delete" href="user-delete.php?user_id=<?=$row['user_id']?>" onclick
-        ="return confirm('Delete this user?')">🗑</a>
+        ="return confirm('Delete this user?')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></a>
         <div class="pages">
         <?php $count_sql = "SELECT COUNT(*) AS total FROM transactions WHERE user_id='$user_id3'";
               $count_result = $conn-> query($count_sql);
@@ -199,9 +198,9 @@ $startingrecord = ($page - 1) * $limit;
       <p class="p">Appointment Date: <?= $row['appointmentdate'] ?></p>
       <p class="p">Transaction Date: <?= $row['transaction_date'] ?></p>
            </div>
-      <a class="edit" name = "edit" href="user-update.php?user_id=<?=$row['user_id']?>">🖋</a>
+      <a class="edit" name = "edit" href="user-update.php?user_id=<?=$row['user_id']?>"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg></a>
       <a class="delete" href="user-delete.php?user_id=<?=$row['user_id']?>" onclick
-        ="return confirm('Delete this user?')">🗑</a></div>
+        ="return confirm('Delete this user?')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></a></div>
         <div class="pages">
         <?php $count_sql = "SELECT COUNT(*) AS total FROM transactions WHERE user_id='$user_id3'";
               $count_result = $conn-> query($count_sql);

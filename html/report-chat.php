@@ -21,16 +21,10 @@ $portalHomePage = [
     <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Guidance Counsellor Homepage</title>
-    <link rel="stylesheet" href="../css/report-chat.css?v=58">
-
-<link rel="stylesheet" href="../css/manager-homepage.css?v=50">
-<link rel="stylesheet" href="../assets/css/global.css">
-
-<link rel="stylesheet" href="../assets/css/reports.css">
-<link rel="stylesheet" href="../assets/css/chat.css">
+    <title>Report Chat - H.O.P.E.</title>
+<link rel="stylesheet" href="../assets/css/report-chat.css">
 </head>
-<body>
+<body class="dashboard-page">
 <?php
 $manager_name = $manager_name ?? (string)($_SESSION['name'] ?? 'User');
 $has_profilepic = $has_profilepic ?? false;
@@ -140,8 +134,16 @@ $sidebar_role = (string)($_SESSION['user_type'] ?? 'User');
             </ul>
         </nav>
     </aside>
-<?php $getuser = $_GET['user_id']; ?>
-    <div class="chat-container">
+<?php $getuser = $_GET['user_id'] ?? ''; ?>
+    <main class="main-content">
+        <header class="dashboard-header">
+            <div class="header-titles">
+                <span class="header-badge">CHAT</span>
+                <h1 class="header-title">Report Conversation</h1>
+                <p class="header-subtitle">Discuss report details securely within the H.O.P.E. portal.</p>
+            </div>
+        </header>
+        <div class="chat-container chat-workspace">
         <div class="chatprofile">
             <?php
             $chatprofileselection = "SELECT user_id,name,profilepic FROM users WHERE user_id='$getuser'";
@@ -178,6 +180,8 @@ $sidebar_role = (string)($_SESSION['user_type'] ?? 'User');
             </form>
         </div>
 </div>
+        </div>
+    </main>
     <script src="../assets/js/chat.js" defer></script>
     <script src="../assets/js/animations.js" defer></script>
 </body>

@@ -3,8 +3,6 @@
     "main > *, section, .card, .dashboard-card, .service-card, .info-card, .mission, .vision"
   );
   if (!revealTargets.length) return;
-
-  // Do not hide content until JavaScript is ready; every pending element also has a failsafe.
   revealTargets.forEach((element) => element.classList.add("reveal", "is-pending"));
 
   const show = (element) => {
