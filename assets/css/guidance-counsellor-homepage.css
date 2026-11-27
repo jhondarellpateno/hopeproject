@@ -157,7 +157,7 @@ th {
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
-  padding: 0.65rem 1rem;
+  padding: 0.68rem 1.15rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--color-primary);
   background: var(--color-primary);
@@ -166,7 +166,7 @@ th {
   line-height: 1.2;
   cursor: pointer;
   text-decoration: none;
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  transition: all 0.2s ease-in-out;
 }
 
 :where(
@@ -190,6 +190,12 @@ th {
   border-color: var(--color-accent-hover);
   color: var(--text-inverse);
   transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(46, 90, 68, 0.2);
+}
+
+:where(button, input[type="submit"], input[type="button"], .button, .btn, [class*="btn-"], .submit1, .reportbutton, .updatebutton, .transbutton, .registerbutton, .loginbutton, .chatreport, .edit, .delete):active {
+  transform: translateY(0) scale(0.98);
+  box-shadow: 0 2px 6px rgba(46, 90, 68, 0.14);
 }
 
 :where(.btn-secondary, .btn-outline, .outline, .login, .secondary, [class*="secondary-button"], .page-btn) {
@@ -1679,22 +1685,6 @@ body:has(.profcontainer) > br {
   padding: 0;
   margin: 24px auto 0;
 }
-.slider-section {
-  width: 100%;
-  min-width: 0;
-  max-width: 720px;
-  margin: auto;
-}
-.slides {
-  height: auto;
-  border: 1px solid #e2e0d8;
-  box-shadow: 0 8px 24px rgba(31, 41, 51, 0.08);
-}
-.img2 {
-  flex: 0 0 100%;
-  width: 100%;
-  height: min(42vh, 360px);
-}
 @media (hover: hover) {
   .counsellorprofile:hover {
     border-color: #3b7a57;
@@ -2129,46 +2119,6 @@ body:has(.profcontainer) > br {
   display: flex;
   flex-direction: column;
 }
-.dashboard-page .slider-container {
-  width: 100%;
-  margin-bottom: 22px;
-  overflow: hidden;
-  background: #faf9f6;
-  border: 1px solid #e2e0d8;
-  border-radius: 14px;
-}
-.dashboard-page .slider-track {
-  display: flex;
-  width: 100%;
-}
-.dashboard-page .slide-img {
-  flex: 0 0 100%;
-  width: 100%;
-  height: 230px;
-  object-fit: cover;
-  animation: dashboard-slide 16s infinite;
-}
-@keyframes dashboard-slide {
-  0%,
-  20% {
-    transform: translateX(0);
-  }
-  25%,
-  45% {
-    transform: translateX(-100%);
-  }
-  50%,
-  70% {
-    transform: translateX(-200%);
-  }
-  75%,
-  95% {
-    transform: translateX(-300%);
-  }
-  100% {
-    transform: translateX(0);
-  }
-}
 .dashboard-page .quick-nav-block {
   margin-top: auto;
 }
@@ -2341,8 +2291,7 @@ body:has(.profcontainer) > br {
   margin: 0 auto;
 }
 .counsellor-dashboard .profcontainer2 .welcome,
-.counsellor-dashboard .profcontainer3,
-.counsellor-dashboard .slider-section {
+.counsellor-dashboard .profcontainer3 {
   position: static;
   width: 100%;
   max-width: none;
@@ -2426,47 +2375,6 @@ body:has(.profcontainer) > br {
   margin: 20px auto 0;
   padding: 0;
 }
-.counsellor-dashboard .slider-section {
-  max-width: 760px;
-  overflow: hidden;
-}
-.counsellor-dashboard .slides {
-  display: flex;
-  width: 100%;
-  height: auto;
-  overflow: hidden;
-  border: 1px solid #e2e0d8;
-  border-radius: 14px;
-  box-shadow: none;
-}
-.counsellor-dashboard .img2 {
-  flex: 0 0 100%;
-  width: 100%;
-  height: min(42vh, 360px);
-  object-fit: cover;
-  animation: counsellor-slide 20s infinite;
-}
-@keyframes counsellor-slide {
-  0%,
-  20% {
-    transform: translateX(0);
-  }
-  25%,
-  45% {
-    transform: translateX(-100%);
-  }
-  50%,
-  70% {
-    transform: translateX(-200%);
-  }
-  75%,
-  95% {
-    transform: translateX(-300%);
-  }
-  100% {
-    transform: translateX(0);
-  }
-}
 @media (max-width: 860px) {
   .dashboard-page .sidebar {
     position: relative;
@@ -2543,9 +2451,6 @@ body:has(.profcontainer) > br {
   .counsellor-dashboard .main-container {
     margin-top: 16px;
   }
-  .counsellor-dashboard .img2 {
-    height: min(36vh, 280px);
-  }
   .dashboard-page table {
     display: block;
     overflow-x: auto;
@@ -2559,7 +2464,7 @@ body:has(.profcontainer) > br {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0.65rem 1rem;
+  padding: 0.68rem 1.15rem;
   border-radius: 10px;
   border: 1px solid #2e5a44;
   background: #2e5a44;
@@ -2732,18 +2637,9 @@ body:has(.profcontainer) > br {
 .booking-form-card select,
 .appointment-form-card select,
 .update-form select.form-input {
-  appearance: none;
-  background-image:
-    linear-gradient(45deg, transparent 50%, #2e5a44 50%),
-    linear-gradient(135deg, #2e5a44 50%, transparent 50%);
-  background-position:
-    calc(100% - 18px) calc(50% - 2px),
-    calc(100% - 12px) calc(50% - 2px);
-  background-size:
-    6px 6px,
-    6px 6px;
-  background-repeat: no-repeat;
-  padding-right: 2.2rem;
+  appearance: auto;
+  background-image: none;
+  padding-right: 0.9rem;
 }
 .btn-submit,
 .booking-form-card button[type="submit"],
@@ -2800,5 +2696,35 @@ body:has(.profcontainer) > br {
   border: 1px solid #1f2933;
   border-radius: 10px;
   padding: 0.55rem 0.9rem;
+}
+
+/* Enhanced Button, Link & Interactive Card Transitions */
+a {
+  transition: all 0.2s ease-in-out;
+}
+
+.stat-card-interactive,
+.portal-card,
+.quick-btn,
+.dashboard-button,
+.landing-card,
+.service-card,
+.info-card {
+  transition: all 0.2s ease-in-out;
+}
+
+.stat-card-interactive:hover,
+.portal-card:hover,
+.landing-card:hover,
+.service-card:hover,
+.info-card:hover {
+  border-color: var(--color-accent);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(46, 90, 68, 0.12);
+}
+
+.stat-card-interactive:active,
+.portal-card:active {
+  transform: translateY(0) scale(0.99);
 }
 

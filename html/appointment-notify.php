@@ -38,7 +38,7 @@ if ($guidance_id <= 0 || $userid2 <= 0 || $userid2 !== $session_user_id || $conc
     exit();
 }
 
-$guidanceCheck = $conn->prepare("SELECT user_id FROM users WHERE user_id = ? AND user_type = 'Guidance Counsellor' AND user_status = 'Approved' LIMIT 1");
+$guidanceCheck = $conn->prepare("SELECT user_id FROM users WHERE user_id = ? AND user_type IN ('Guidancecounsellor', 'Guidance Counsellor') AND user_status = 'Approved' LIMIT 1");
 if (!$guidanceCheck) {
     header("Location: book-an-appointment.php");
     exit();
@@ -59,6 +59,8 @@ if ($appointmentinsert) {
     $appointmentinsert->bind_param("iisss", $guidance_id, $userid2, $concern, $reason, $appointmentdate);
     $appointmentinsert->execute();
     $appointmentinsert->close();
+    include_once "activity-logger.php";
+    log_user_activity($conn, $userid2, (string) ($_SESSION['name'] ?? 'Student'), (string) ($_SESSION['user_type'] ?? 'Student'), 'Booked appointment: ' . $concern);
 }
 
 header("Location: book-an-appointment.php?booked=1");

@@ -157,7 +157,7 @@ th {
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
-  padding: 0.65rem 1rem;
+  padding: 0.68rem 1.15rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--color-primary);
   background: var(--color-primary);
@@ -166,7 +166,7 @@ th {
   line-height: 1.2;
   cursor: pointer;
   text-decoration: none;
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  transition: all 0.2s ease-in-out;
 }
 
 :where(
@@ -190,6 +190,12 @@ th {
   border-color: var(--color-accent-hover);
   color: var(--text-inverse);
   transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(46, 90, 68, 0.2);
+}
+
+:where(button, input[type="submit"], input[type="button"], .button, .btn, [class*="btn-"], .submit1, .reportbutton, .updatebutton, .transbutton, .registerbutton, .loginbutton, .chatreport, .edit, .delete):active {
+  transform: translateY(0) scale(0.98);
+  box-shadow: 0 2px 6px rgba(46, 90, 68, 0.14);
 }
 
 :where(.btn-secondary, .btn-outline, .outline, .login, .secondary, [class*="secondary-button"], .page-btn) {
@@ -2559,7 +2565,7 @@ body:has(.profcontainer) > br {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0.65rem 1rem;
+  padding: 0.68rem 1.15rem;
   border-radius: 10px;
   border: 1px solid #2e5a44;
   background: #2e5a44;
@@ -2732,18 +2738,7 @@ body:has(.profcontainer) > br {
 .booking-form-card select,
 .appointment-form-card select,
 .update-form select.form-input {
-  appearance: none;
-  background-image:
-    linear-gradient(45deg, transparent 50%, #2e5a44 50%),
-    linear-gradient(135deg, #2e5a44 50%, transparent 50%);
-  background-position:
-    calc(100% - 18px) calc(50% - 2px),
-    calc(100% - 12px) calc(50% - 2px);
-  background-size:
-    6px 6px,
-    6px 6px;
-  background-repeat: no-repeat;
-  padding-right: 2.2rem;
+  appearance: auto;
 }
 .btn-submit,
 .booking-form-card button[type="submit"],
@@ -2802,3 +2797,195 @@ body:has(.profcontainer) > br {
   padding: 0.55rem 0.9rem;
 }
 
+/* Enhanced Button, Link & Interactive Card Transitions */
+a {
+  transition: all 0.2s ease-in-out;
+}
+
+.stat-card-interactive,
+.portal-card,
+.quick-btn,
+.dashboard-button,
+.landing-card,
+.service-card,
+.info-card {
+  transition: all 0.2s ease-in-out;
+}
+
+.stat-card-interactive:hover,
+.portal-card:hover,
+.landing-card:hover,
+.service-card:hover,
+.info-card:hover {
+  border-color: var(--color-accent);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(46, 90, 68, 0.12);
+}
+
+.stat-card-interactive:active,
+.portal-card:active {
+  transform: translateY(0) scale(0.99);
+}
+
+.appointment-notice {
+  margin: 0 1.25rem 1rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid #e2e0d8;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.appointment-notice-success {
+  color: #2e5a44;
+  background: #e6efea;
+  border-color: #3b7a57;
+}
+
+.appointment-notice-error {
+  color: #8f3128;
+  background: #fff5f2;
+  border-color: #c97b70;
+}
+
+.counselor-appointments-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #e2e0d8;
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.counselor-appointments-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #ffffff;
+}
+
+.counselor-appointments-table th {
+  padding: 0.9rem 1rem;
+  color: #1f2933;
+  background: #f8f7f2;
+  border-bottom: 1px solid #e2e0d8;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.counselor-appointments-table td {
+  padding: 0.9rem 1rem;
+  color: #1f2933;
+  border-bottom: 1px solid #e2e0d8;
+  vertical-align: middle;
+}
+
+.counselor-appointments-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.counselor-appointments-table tbody tr:hover {
+  background: #f8f7f2;
+}
+
+.counselor-appointments-table .appt-concern-cell {
+  display: flex;
+  min-width: 190px;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.counselor-appointments-table .appt-concern-cell span {
+  color: #59645e;
+  font-size: 0.86rem;
+  white-space: pre-wrap;
+}
+
+.appointment-unassigned-note {
+  color: #59645e;
+  font-size: 0.78rem;
+}
+
+.appt-status-badge {
+  display: inline-flex;
+  padding: 0.3rem 0.72rem;
+  border: 1px solid #e2e0d8;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.appt-status-pending {
+  color: #765018;
+  background: #f8f7f2;
+  border-color: #cfcabf;
+}
+
+.appt-status-approved {
+  color: #2e5a44;
+  background: #e6efea;
+  border-color: #3b7a57;
+}
+
+.appt-status-completed {
+  color: #ffffff;
+  background: #2e5a44;
+  border-color: #2e5a44;
+}
+
+.appt-status-declined,
+.appt-status-cancelled {
+  color: #8f3128;
+  background: #fff5f2;
+  border-color: #c97b70;
+}
+
+.appointment-action-group {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.45rem;
+  min-width: 145px;
+}
+
+.appointment-action-form {
+  display: inline-flex;
+  margin: 0;
+}
+
+.appointment-action-button {
+  min-height: 36px;
+  padding: 0.45rem 0.7rem;
+  color: #ffffff;
+  background: #2e5a44;
+  border: 1px solid #2e5a44;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.appointment-action-button:hover {
+  background: #3b7a57;
+  border-color: #3b7a57;
+}
+
+.appointment-action-decline {
+  color: #2e5a44;
+  background: #f8f7f2;
+}
+
+.appointment-action-decline:hover {
+  color: #ffffff;
+}
+
+.appointment-action-empty {
+  color: #59645e;
+}
+
+@media (max-width: 760px) {
+  .counselor-appointments-table {
+    min-width: 720px;
+  }
+}

@@ -126,40 +126,32 @@ $active_users_count = $active_users_q ? mysqli_fetch_assoc($active_users_q)['cnt
                             <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
                             <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
                         </svg>
-                        <span>Users &amp; Approvals</span>
+                        <span>Users</span>
                         <?php if (!empty($pending_count)): ?>
                             <span class="nav-counter"><?= $pending_count ?></span>
                         <?php endif; ?>
                     </a>
                 </li>
                 <li>
-                    <a href="guidance-counsellors.php" class="nav-item">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                            stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                            <circle cx="12" cy="7" r="4"></circle>
+                    <a href="manager-appointments.php" class="nav-item">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                            <line x1="3" y1="10" x2="21" y2="10"></line>
                         </svg>
-                        <span>Guidance Counsellors</span>
+                        <span>Appointments</span>
                     </a>
                 </li>
                 <li>
-                    <a href="students.php" class="nav-item">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                            stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
-                            <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+                    <a href="records-logs.php" class="nav-item">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <line x1="16" y1="13" x2="8" y2="13"></line>
+                            <line x1="16" y1="17" x2="8" y2="17"></line>
                         </svg>
-                        <span>Students</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="teachers.php" class="nav-item">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                            stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-                            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-                        </svg>
-                        <span>Teachers</span>
+                        <span>Records &amp; Logs</span>
                     </a>
                 </li>
             </ul>
@@ -319,10 +311,21 @@ $active_users_count = $active_users_q ? mysqli_fetch_assoc($active_users_q)['cnt
                     <h2 class="card-title">Care & Testing Center</h2>
                 </div>
 
-                <div class="facility-grid">
-                    <img src="../images/asylum1.jpg" alt="Care facility" class="facility-img">
-                    <img src="../images/asylum2.jpg" alt="Support facility" class="facility-img">
-                    <img src="../images/psychiatrist.jpg" alt="Counseling room" class="facility-img">
+                <div class="manager-slider" data-manager-slider>
+                    <div class="manager-slider-viewport">
+                        <div class="manager-slider-track">
+                            <div class="manager-slide"><img src="../images/asylum1.jpg" alt="Care facility" class="manager-slide-img"></div>
+                            <div class="manager-slide"><img src="../images/asylum2.jpg" alt="Support facility" class="manager-slide-img"></div>
+                            <div class="manager-slide"><img src="../images/psychiatrist.jpg" alt="Counseling room" class="manager-slide-img"></div>
+                        </div>
+                        <button type="button" class="slider-btn slider-btn-prev" aria-label="Previous slide">&#10094;</button>
+                        <button type="button" class="slider-btn slider-btn-next" aria-label="Next slide">&#10095;</button>
+                    </div>
+                    <div class="slider-dots" role="tablist" aria-label="Facility slides">
+                        <button type="button" class="slider-dot is-active" aria-label="Slide 1" aria-pressed="true"></button>
+                        <button type="button" class="slider-dot" aria-label="Slide 2" aria-pressed="false"></button>
+                        <button type="button" class="slider-dot" aria-label="Slide 3" aria-pressed="false"></button>
+                    </div>
                 </div>
                 <div class="quick-nav-block">
                     <span class="quick-nav-title">DIRECT PORTAL ACCESS</span>
@@ -374,6 +377,8 @@ $active_users_count = $active_users_q ? mysqli_fetch_assoc($active_users_q)['cnt
     </main>
     <script src="../assets/js/animations.js" defer></script>
     <script src="../assets/js/dashboard-charts.js" defer></script>
+    <script src="../assets/js/manager-slider.js" defer></script>
+<?php include "floating-chat-widget.php"; ?>
 </body>
 
 </html>

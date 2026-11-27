@@ -16,7 +16,6 @@
           <li><a href="students-2.php">Students</a></li>
           <li><a href="reports.php">Reports</a></li>
           <li><a href="appointments.php">Appointments</a></li>
-          <li><a href="chat.php">Chat</a></li>
           <li><a href="mental-health-logout.php">Log Out</a></li>
         </ul>
 </div>
@@ -84,5 +83,6 @@
             </div>
         </div>
     </div>
-    </body>
+    <?php include "floating-chat-widget.php"; ?>
+</body>
     </html>

@@ -34,8 +34,11 @@ CREATE TABLE `appointments` (
   `concern` varchar(255) NOT NULL,
   `reason` text NOT NULL,
   `appointmentdate` datetime NOT NULL,
+  `status` varchar(32) NOT NULL DEFAULT 'Pending',
   `date_created` datetime DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
 
 -- --------------------------------------------------------
 
@@ -59,25 +62,28 @@ CREATE TABLE `messages` (
 
 CREATE TABLE `questionnaire` (
   `question_id` int(11) NOT NULL,
-  `question1` varchar(255) NOT NULL,
-  `question2` varchar(255) NOT NULL,
-  `question3` varchar(255) NOT NULL,
-  `question4` varchar(255) NOT NULL,
-  `question5` varchar(255) NOT NULL,
-  `question6` varchar(255) NOT NULL,
-  `question7` varchar(255) NOT NULL,
-  `question8` varchar(255) NOT NULL,
-  `question9` varchar(255) NOT NULL,
-  `question10` varchar(255) NOT NULL,
+  `student_id` int(11) DEFAULT NULL,
+  `counselor_id` int(11) DEFAULT NULL,
+  `age` int(11) DEFAULT NULL,
+  `course_year` varchar(120) DEFAULT NULL,
+  `preferred_schedule` varchar(120) DEFAULT NULL,
+  `family_support` varchar(60) DEFAULT NULL,
+  `coping_activities` text DEFAULT NULL,
+  `repeated_thoughts` varchar(30) DEFAULT NULL,
+  `repeated_thoughts_detail` text DEFAULT NULL,
+  `current_worries` text DEFAULT NULL,
+  `trusted_friend` varchar(60) DEFAULT NULL,
+  `bullying_or_distress` varchar(60) DEFAULT NULL,
+  `thoughts_checked` text DEFAULT NULL,
+  `physical_sensations` text DEFAULT NULL,
+  `behaviors_checked` text DEFAULT NULL,
+  `feelings_checked` text DEFAULT NULL,
+  `images_checked` text DEFAULT NULL,
+  `risk_level` varchar(16) NOT NULL DEFAULT 'Normal',
+  `counselor_notes` text DEFAULT NULL,
+  `status` varchar(32) NOT NULL DEFAULT 'Submitted',
   `created_at` datetime NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Dumping data for table `questionnaire`
---
-
-INSERT INTO `questionnaire` (`question_id`, `question1`, `question2`, `question3`, `question4`, `question5`, `question6`, `question7`, `question8`, `question9`, `question10`, `created_at`) VALUES
-(1, 'kghdjhgkd?', 'gjdjkgjdk?', 'jnkbshs?', 'jgkdhkjgd?', 'fkjjshks?', 'kjhhksgkjs?', 'gshkhgsk?', 'sfjkhkfsksj?', 'fjksjhkfsj?', 'sfjhfskhks?', '2026-11-24 09:52:05');
 
 -- --------------------------------------------------------
 
@@ -152,7 +158,11 @@ ALTER TABLE `messages`
 -- Indexes for table `questionnaire`
 --
 ALTER TABLE `questionnaire`
-  ADD PRIMARY KEY (`question_id`);
+  ADD PRIMARY KEY (`question_id`),
+  ADD KEY `student_id` (`student_id`),
+  ADD KEY `counselor_id` (`counselor_id`),
+  ADD KEY `status` (`status`),
+  ADD KEY `risk_level` (`risk_level`);
 
 --
 -- Indexes for table `reports`
@@ -187,8 +197,9 @@ ALTER TABLE `messages`
 -- AUTO_INCREMENT for table `questionnaire`
 --
 ALTER TABLE `questionnaire`
-  MODIFY `question_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `question_id` int(11) NOT NULL AUTO_INCREMENT;
 
+--
 --
 -- AUTO_INCREMENT for table `reports`
 --

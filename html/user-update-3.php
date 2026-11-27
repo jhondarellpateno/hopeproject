@@ -86,5 +86,6 @@
             </div>
         </div>
     </div>
-    </body>
+    <?php include "floating-chat-widget.php"; ?>
+</body>
     </html>

@@ -1,5 +1,3 @@
-<!DOCTYPE html>
-<html lang="en">
 <?php 
     include "mental-health-db.php";
     session_start();
@@ -16,7 +14,17 @@ $portalHomePage = [
         header("Location: ../index.php");
         exit();
      }
+    if (in_array($portalRoleKey, ['guidancecounsellor', 'guidancecounselor'], true)) {
+       header("Location: guidance-counsellor-homepage.php");
+       exit();
+    }
+    if ($portalRoleKey === 'teacher') {
+       header("Location: students.php");
+       exit();
+    }
     ?>
+    <!DOCTYPE html>
+    <html lang="en">
     <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -33,7 +41,6 @@ $portalHomePage = [
           <li><a href="students-2.php">Students</a></li>
           <li><a href="reports.php">Reports</a></li>
           <li><a href="appointments.php">Appointments</a></li>
-          <li><a href="chat.php">Chat</a></li>
           <li><a href="mental-health-logout.php">Log Out</a></li>
         </ul>
 </div>
@@ -129,5 +136,6 @@ $startingrecord = ($page - 1) * $limit;
         <?php } } ?>
 </div>
 <script src="../assets/js/animations.js" defer></script>
+<?php include "floating-chat-widget.php"; ?>
 </body>
 </html>

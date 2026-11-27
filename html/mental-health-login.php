@@ -2,45 +2,41 @@
 session_start();
 include "mental-health-db.php";
 $error = "";
-if(isset($_POST['loginbutton'])){
-$email = $_POST['email'];
-$password = $_POST['password'];
-$query = "SELECT email,password FROM users WHERE email = '$email'";
-$query2 = mysqli_query($conn, $query);
-$row = mysqli_fetch_assoc($query2);
-    $sql = "SELECT * FROM users WHERE email = '$email'";
+$registered = isset($_GET['registered']);
+
+if (isset($_POST['loginbutton'])) {
+    $email = mysqli_real_escape_string($conn, trim((string) ($_POST['email'] ?? '')));
+    $password = (string) ($_POST['password'] ?? '');
+
+    $sql = "SELECT * FROM users WHERE email = '$email' LIMIT 1";
     $result = mysqli_query($conn, $sql);
-    if(mysqli_num_rows($result) == 1&&password_verify($password, $row['password'])) {
-        $row = mysqli_fetch_assoc($result);
+    $row = ($result && mysqli_num_rows($result) === 1) ? mysqli_fetch_assoc($result) : null;
+
+    if ($row && password_verify($password, $row['password'])) {
+        include_once "activity-logger.php";
+        log_user_activity($conn, $row['user_id'], $row['name'], $row['user_type'], 'Logged into H.O.P.E. portal');
         $_SESSION["user_id"] = $row['user_id'];
-    $_SESSION["email"] = $email;
-    $_SESSION["user_type"] = $row['user_type'];
-    $_SESSION["name"] = $row['name'];
-    $_SESSION["user_status"] = $row['user_status'];
-    if($row['user_type'] == 'Manager'&&$row['user_status'] =='Approved'){
-    header("Location: manager-homepage.php");
+        $_SESSION["email"] = $row['email'];
+        $_SESSION["user_type"] = $row['user_type'];
+        $_SESSION["name"] = $row['name'];
+        $_SESSION["user_status"] = $row['user_status'];
+
+        $roleKey = strtolower(str_replace([' ', '-', '_'], '', (string) $row['user_type']));
+        $dashboardMap = [
+            'manager' => 'manager-homepage.php',
+            'admin' => 'manager-homepage.php',
+            'student' => 'student-homepage.php',
+            'member' => 'student-homepage.php',
+            'teacher' => 'teacher-homepage.php',
+            'guidancecounsellor' => 'guidance-counsellor-homepage.php',
+            'guidancecounselor' => 'guidance-counsellor-homepage.php',
+        ];
+        $target = $dashboardMap[$roleKey] ?? 'student-homepage.php';
+        header("Location: " . $target);
+        exit();
+    } else {
+        $error = "Invalid email or password.";
     }
-    else if($row['user_type'] == 'Student'&&$row['user_status'] =='Approved'){
-        header("Location: student-homepage.php");
-    }
-    else if($row['user_type'] == 'Teacher'&&$row['user_status'] =='Approved'){
-        header("Location: teacher-homepage.php");
-    }
-    else if($row['user_type'] == 'Guidancecounsellor'&&$row['user_status'] =='Approved'){
-        header("Location: guidance-counsellor-homepage.php");
-    }
-    else {
-        echo '<script>
-        window.location.href = "index.php";
-        alert("Login failed, Account not approved")</script>';
-    }
-    exit();
-}
-    else {
-    echo '<script>
-    window.location.href = "mentalhospitalhomepage.php";
-    alert("Login failed, Invalid email or password")</script>';
-}
 }
 ?>
 <!doctype html>
@@ -49,7 +45,7 @@ $row = mysqli_fetch_assoc($query2);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - H.O.P.E.</title>
-<link rel="stylesheet" href="../assets/css/mental-health-login.css">
+    <link rel="stylesheet" href="../assets/css/mental-health-login.css">
 </head>
 <body class="auth-page">
     <nav class="navbar">
@@ -64,7 +60,7 @@ $row = mysqli_fetch_assoc($query2);
     </nav>
     <div class="auth-layout">
       <aside class="auth-side-panel">
-        <span class="auth-panel-eyebrow">H.O.P.E. • YOUR WELLBEING MATTERS</span>
+        <span class="auth-panel-eyebrow">H.O.P.E. &bull; YOUR WELLBEING MATTERS</span>
         <h2>Holistic Online Psychological &amp; Emotional Support</h2>
         <p>A welcoming place to find guidance, practical support, and a path forward at your pace.</p>
         <ul class="auth-benefits">
@@ -77,6 +73,12 @@ $row = mysqli_fetch_assoc($query2);
       <main class="auth-card auth-form-card">
         <h1>Welcome back</h1>
         <p>Log in to continue to your H.O.P.E. account.</p>
+        <?php if ($registered): ?>
+            <p class="status-approved" style="margin-bottom: 12px; width: 100%; justify-content: flex-start; padding: 0.55rem 0.85rem; border-radius: 8px;">Account created! You can log in right away.</p>
+        <?php endif; ?>
+        <?php if ($error !== ''): ?>
+            <p class="status-pending" style="margin-bottom: 12px; width: 100%; justify-content: flex-start; padding: 0.55rem 0.85rem; border-radius: 8px; background: #fff5f5; color: #b42318; border-color: rgba(180, 35, 24, 0.25);"><?= htmlspecialchars($error) ?></p>
+        <?php endif; ?>
         <form method="POST" action="mental-health-login.php">
             <label for="login-email">Email</label>
             <div class="field-with-icon">

@@ -22,6 +22,9 @@ if (!in_array($roleKey, ['guidancecounsellor', 'guidancecounselor'], true)) {
   exit();
 }
 
+$questionnaireCountQ = mysqli_query($conn, "SELECT COUNT(*) AS cnt FROM questionnaire WHERE student_id IS NOT NULL AND (status = 'Submitted' OR risk_level = 'Urgent')");
+$questionnaire_badge_count = ($questionnaireCountQ && $r = mysqli_fetch_assoc($questionnaireCountQ)) ? (int) $r['cnt'] : 0;
+
 $result = mysqli_query($conn, "SELECT name, email, age, sex, address, profilepic, user_status, user_type FROM users WHERE user_id='$user_id'");
 $user = ($result && mysqli_num_rows($result) > 0) ? mysqli_fetch_assoc($result) : [];
 $name = $user['name'] ?? ($_SESSION['name'] ?? 'Guidance Counsellor');
@@ -89,11 +92,12 @@ if (!empty($user['profilepic'])) {
               <rect x="14" y="14" width="7" height="7"></rect>
               <rect x="3" y="14" width="7" height="7"></rect>
             </svg><span>Home</span></a></li>
-        <li><a href="students.php" class="nav-item"><svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24"
-              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
-              <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
-            </svg><span>Students</span></a></li>
+        <li><a href="counselor-assessments.php" class="nav-item"><svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="8" y1="13" x2="16" y2="13"></line>
+              <line x1="8" y1="17" x2="16" y2="17"></line>
+            </svg><span>Questionnaires</span><?php if ($questionnaire_badge_count > 0): ?><span class="nav-counter"><?= $questionnaire_badge_count ?></span><?php endif; ?></a></li>
         <li><a href="reports.php" class="nav-item"><svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24"
               fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <line x1="18" y1="20" x2="18" y2="10"></line>
@@ -107,10 +111,6 @@ if (!empty($user['profilepic'])) {
               <line x1="8" y1="2" x2="8" y2="6"></line>
               <line x1="3" y1="10" x2="21" y2="10"></line>
             </svg><span>Appointments</span></a></li>
-        <li><a href="chat.php" class="nav-item"><svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24"
-              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-            </svg><span>Chat</span></a></li>
       </ul>
 
       <span class="nav-section-title">ACCOUNT</span>
@@ -146,7 +146,7 @@ if (!empty($user['profilepic'])) {
       </div>
     </header>
 
-    <section class="stats-grid">
+        <section class="stats-grid">
       <a href="appointments.php" class="stat-card dashboard-card stat-card-interactive">
         <div class="stat-icon-wrapper icon-counsellor"><svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24"
             fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -170,7 +170,7 @@ if (!empty($user['profilepic'])) {
           <h3 class="stat-number">&rarr;</h3><span class="stat-subtext">View student reports</span>
         </div>
       </a>
-      <a href="chat.php" class="stat-card dashboard-card stat-card-interactive">
+      <a href="chat.php" class="stat-card dashboard-card stat-card-interactive" data-open-chat="1">
         <div class="stat-icon-wrapper icon-teacher"><svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24"
             fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
@@ -224,14 +224,6 @@ if (!empty($user['profilepic'])) {
         <div class="card-header"><span class="card-tag">CARE & SUPPORT</span>
           <h2 class="card-title">H.O.P.E. Resources</h2>
         </div>
-        <div class="slider-container">
-          <div class="slider-track">
-            <img src="../images/asylum1.jpg" alt="Care facility" class="slide-img">
-            <img src="../images/asylum2.jpg" alt="Support facility" class="slide-img">
-            <img src="../images/psychiatrist.jpg" alt="Counseling room" class="slide-img">
-            <img src="../images/asylum1.jpg" alt="Care facility" class="slide-img">
-          </div>
-        </div>
         <div class="quick-nav-block">
           <span class="quick-nav-title">QUICK ACCESS</span>
           <div class="quick-nav-buttons">
@@ -250,22 +242,18 @@ if (!empty($user['profilepic'])) {
                 <line x1="12" y1="20" x2="12" y2="4"></line>
                 <line x1="6" y1="20" x2="6" y2="14"></line>
               </svg><span class="qbtn-label">Reports</span></a>
-            <a href="chat.php" class="quick-btn dashboard-button"><svg class="nav-icon" width="18" height="18"
+            <a href="chat.php" class="quick-btn dashboard-button" data-open-chat="1"><svg class="nav-icon" width="18" height="18"
                 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                 stroke-linejoin="round">
                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
               </svg><span class="qbtn-label">Chat</span></a>
-              <a href="assessments.php" class="quick-btn dashboard-button"><svg class="nav-icon" width="18" height="18"
-                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                stroke-linejoin="round">
-                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-              </svg><span class="qbtn-label">Assessments</span></a>
           </div>
         </div>
       </div>
     </section>
   </main>
   <script src="../assets/js/animations.js" defer></script>
+<?php include "floating-chat-widget.php"; ?>
 </body>
 
 </html>

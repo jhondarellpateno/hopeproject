@@ -98,9 +98,6 @@ $sidebar_role = (string) ($_SESSION['user_type'] ?? 'User');
                     </a>
                 </li>
                 <li>
-                    <a href="chat.php" class="nav-item"><span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></span><span>Chat Support</span></a>
-                </li>
-                <li>
                     <a href="book-an-appointment.php" class="nav-item active"><span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg></span><span>Appointments</span></a>
                 </li>
             </ul>
@@ -171,6 +168,7 @@ $sidebar_role = (string) ($_SESSION['user_type'] ?? 'User');
         </div>
     </main>
     <script src="../assets/js/animations.js" defer></script>
+<?php include "floating-chat-widget.php"; ?>
 </body>
 
 </html>

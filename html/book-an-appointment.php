@@ -1,4 +1,5 @@
 <?php
+include "mental-health-db.php";
 session_start();
 $portalRoleKey = strtolower(str_replace([' ', '-', '_'], '', (string) ($_SESSION['user_type'] ?? '')));
 $portalHomePage = [
@@ -17,6 +18,24 @@ if ($portalRoleKey !== 'student') {
     header("Location: " . $portalHomePage);
     exit();
 }
+$user_id2 = (int) ($_SESSION['user_id'] ?? 0);
+$profileRes = mysqli_query($conn, "SELECT name, profilepic FROM users WHERE user_id='$user_id2' LIMIT 1");
+$profileRow = ($profileRes && mysqli_num_rows($profileRes) > 0) ? mysqli_fetch_assoc($profileRes) : [];
+$manager_name = !empty($profileRow['name']) ? $profileRow['name'] : (string) ($_SESSION['name'] ?? 'User');
+$has_profilepic = false;
+$profilepic_src = '';
+if (!empty($profileRow['profilepic'])) {
+    $finfo = finfo_open();
+    $mime = $finfo ? @finfo_buffer($finfo, $profileRow['profilepic'], FILEINFO_MIME_TYPE) : '';
+    if ($mime && strpos($mime, 'image/') === 0) {
+        $has_profilepic = true;
+        $profilepic_src = 'data:' . $mime . ';base64,' . base64_encode($profileRow['profilepic']);
+    }
+    if ($finfo) {
+        finfo_close($finfo);
+    }
+}
+$sidebar_role = (string) ($_SESSION['user_type'] ?? 'Student');
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -25,18 +44,10 @@ if ($portalRoleKey !== 'student') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Book an Appointment - H.O.P.E.</title>
-<link rel="stylesheet" href="../assets/css/book-an-appointment.css">
+    <link rel="stylesheet" href="../assets/css/book-an-appointment.css">
 </head>
 
 <body class="dashboard-page">
-    <?php
-    $manager_name = $manager_name ?? (string) ($_SESSION['name'] ?? 'User');
-    $has_profilepic = $has_profilepic ?? false;
-    $profilepic_src = $profilepic_src ?? '';
-    $pending_count = $pending_count ?? 0;
-    $user_id2 = $user_id2 ?? ($_SESSION['user_id'] ?? 0);
-    $sidebar_role = (string) ($_SESSION['user_type'] ?? 'User');
-    ?>
     <aside class="sidebar">
         <div class="sidebar-brand">
             <a href="<?= htmlspecialchars($portalHomePage, ENT_QUOTES) ?>" class="brand-link">
@@ -47,7 +58,7 @@ if ($portalRoleKey !== 'student') {
         <div class="sidebar-user">
             <div class="user-avatar-sm">
                 <?php if (!empty($has_profilepic)): ?>
-                    <img src="<?= $profilepic_src ?>" alt="<?= htmlspecialchars($manager_name) ?>">
+                    <img src="<?= htmlspecialchars($profilepic_src, ENT_QUOTES) ?>" alt="<?= htmlspecialchars($manager_name) ?>">
                 <?php else: ?>
                     <span class="avatar-initials"><?= strtoupper(substr($manager_name, 0, 1)) ?></span>
                 <?php endif; ?>
@@ -74,8 +85,13 @@ if ($portalRoleKey !== 'student') {
                     </a>
                 </li>
                 <li>
-                    <a href="chat.php" class="nav-item"><svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg><span>Chat
-                            Support</span></a>
+                    <a href="student-assessment.php" class="nav-item">
+                        <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 11l3 3L22 4"></path>
+                            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                        </svg>
+                        <span>Questionnaire</span>
+                    </a>
                 </li>
                 <li>
                     <a href="book-an-appointment.php" class="nav-item active"><span
@@ -118,9 +134,11 @@ if ($portalRoleKey !== 'student') {
             </div>
         </header>
         <section class="page-section">
-            <div class="search-card search-toolbar directory-search">
+            <div class="card search-card">
                 <form method="POST" class="portal-search-form">
-                    <input type="text" name="search1" class="search1 portal-search-input" placeholder="Search guidance counsellors..." value="<?= isset($_POST['search1']) ? htmlspecialchars($_POST['search1'], ENT_QUOTES) : '' ?>">
+                    <div class="search-input-wrap">
+                        <input type="text" name="search1" class="search1 portal-search-input" placeholder="Search counsellors by name..." value="<?= isset($_POST['search1']) ? htmlspecialchars($_POST['search1']) : '' ?>">
+                    </div>
                     <button type="submit" class="submit1 btn-primary">Search</button>
                 </form>
             </div>
@@ -132,71 +150,72 @@ if ($portalRoleKey !== 'student') {
                         $page = 1;
                     }
                     $startingrecord = ($page - 1) * $limit;
-                    if (isset($_POST['search1'])) {
-                        $search1 = $_POST['search1'];
-                        $searchcounsellors = "SELECT * FROM users WHERE user_type='Guidancecounsellor' AND name LIKE '%$search1%' LIMIT $limit OFFSET $startingrecord";
-                        $counsellors = mysqli_query($conn, $searchcounsellors);
-                        while ($row = mysqli_fetch_assoc($counsellors)) {
-                            $mime = finfo_buffer(finfo_open(), $row['profilepic'], FILEINFO_MIME_TYPE);
-                            ?>
-                            <div class="counsellorprofile">
-                                <td><?php echo '<img width="200px" height="200px" class="profilepic3" src="data: ' . $mime . ';base64,' . base64_encode($row['profilepic']) . '">'; ?>
-                                </td>
-                                <div class="infocontainer3">
-                                    <p class="p">Name: <?= $row['name'] ?></p>
-                                    <p class="p">Age: <?= $row['age'] ?></p>
-                                    <p class="p">Sex: <?= $row['sex'] ?></p>
-                                    <p class="p">Type: <?= $row['user_type'] ?></p>
-                                </div>
-                                <a class="bookanappointment" name="edit"
-                                    href="appointment.php?user_id=<?= $row['user_id'] ?>">Book an Appointment</a>
-                                <?php $count_sql = "SELECT COUNT(*) AS total FROM users WHERE user_type='Guidancecounsellor' AND name LIKE '%$search1%'";
-                                $count_result = $conn->query($count_sql);
-                                $count_row = $count_result->fetch_assoc();
-                                $total = $count_row['total'];
-                                $total_pages = ceil($total / $limit);
-                                for ($i = 1; $i <= $total_pages; $i++) {
-                                    ?>
-                                    <a id="pages3" href="?page=<?php echo $i; ?>"><?php echo $i ?></a>
-                                <?php } ?>
-                            </div>
+                    $search1 = isset($_POST['search1']) ? trim((string) $_POST['search1']) : '';
+                    $safeSearch = mysqli_real_escape_string($conn, $search1);
 
-                        <?php }
-                    } else if (empty($_POST['search1'])) {
-                        $defaultcounsellors = "SELECT * FROM users WHERE user_type='Guidancecounsellor' LIMIT $limit OFFSET $startingrecord";
-                        $counsellors2 = mysqli_query($conn, $defaultcounsellors);
-                        while ($row = mysqli_fetch_assoc($counsellors2)) {
-                            $mime = finfo_buffer(finfo_open(), $row['profilepic'], FILEINFO_MIME_TYPE);
-                            ?>
-                                <div class="counsellorprofile">
-                                    <td><?php echo '<img width="200px" height="200px" class="profilepic3" src="data: ' . $mime . ';base64,' . base64_encode($row['profilepic']) . '">'; ?>
-                                    </td>
-                                    <div class="infocontainer3">
-                                        <p class="p">Name: <?= $row['name'] ?></p>
-                                        <p class="p">Age: <?= $row['age'] ?></p>
-                                        <p class="p">Sex: <?= $row['sex'] ?></p>
-                                        <p class="p">Type: <?= $row['user_type'] ?></p>
-                                    </div>
-                                    <a class="bookanappointment" name="edit"
-                                        href="appointment.php?user_id=<?= $row['user_id'] ?>">Book an Appointment</a>
-                                    <div class="pages">
-                                    <?php $count_sql = "SELECT COUNT(*) AS total FROM users WHERE user_type='Guidancecounsellor'";
-                                    $count_result = $conn->query($count_sql);
-                                    $count_row = $count_result->fetch_assoc();
-                                    $total = $count_row['total'];
-                                    $total_pages = ceil($total / $limit);
-                                    for ($i = 1; $i <= $total_pages; $i++) {
-                                        ?>
-                                            <a id="pages3" href="?page=<?php echo $i; ?>"><?php echo $i ?></a>
-                                    <?php } ?>
-                                    </div>
-                                </div>
-                        <?php }
-                    } ?>
+                    if ($safeSearch !== '') {
+                        $sql = "SELECT * FROM users WHERE user_type='Guidancecounsellor' AND name LIKE '%$safeSearch%' LIMIT $limit OFFSET $startingrecord";
+                        $count_sql = "SELECT COUNT(*) AS total FROM users WHERE user_type='Guidancecounsellor' AND name LIKE '%$safeSearch%'";
+                    } else {
+                        $sql = "SELECT * FROM users WHERE user_type='Guidancecounsellor' LIMIT $limit OFFSET $startingrecord";
+                        $count_sql = "SELECT COUNT(*) AS total FROM users WHERE user_type='Guidancecounsellor'";
+                    }
+
+                    $counsellors = mysqli_query($conn, $sql);
+                    if ($counsellors && mysqli_num_rows($counsellors) > 0):
+                        $finfo = finfo_open();
+                        while ($row = mysqli_fetch_assoc($counsellors)):
+                            $has_pic = false;
+                            $pic_src = '';
+                            if (!empty($row['profilepic']) && $finfo) {
+                                $mime = @finfo_buffer($finfo, $row['profilepic'], FILEINFO_MIME_TYPE);
+                                if ($mime && strpos($mime, 'image/') === 0) {
+                                    $has_pic = true;
+                                    $pic_src = 'data:' . $mime . ';base64,' . base64_encode($row['profilepic']);
+                                }
+                            }
+                    ?>
+                        <div class="counsellorprofile">
+                            <?php if ($has_pic): ?>
+                                <img width="200" height="200" class="profilepic3" src="<?= htmlspecialchars($pic_src, ENT_QUOTES) ?>" alt="<?= htmlspecialchars($row['name']) ?>">
+                            <?php else: ?>
+                                <div class="avatar-lg-placeholder"><?= strtoupper(substr((string) $row['name'], 0, 1)) ?></div>
+                            <?php endif; ?>
+                            <div class="infocontainer3">
+                                <p class="p">Name: <?= htmlspecialchars($row['name']) ?></p>
+                                <p class="p">Age: <?= htmlspecialchars($row['age']) ?></p>
+                                <p class="p">Sex: <?= htmlspecialchars($row['sex']) ?></p>
+                                <p class="p">Type: <?= htmlspecialchars($row['user_type']) ?></p>
+                            </div>
+                            <a class="bookanappointment" name="edit" href="appointment.php?user_id=<?= (int) $row['user_id'] ?>">Book an Appointment</a>
+                        </div>
+                    <?php
+                        endwhile;
+                        if ($finfo) {
+                            finfo_close($finfo);
+                        }
+                    ?>
+                    <?php else: ?>
+                        <p class="empty-state">No guidance counsellors found.</p>
+                    <?php endif; ?>
             </div>
+            <?php
+            $count_result = $conn->query($count_sql);
+            $count_row = $count_result ? $count_result->fetch_assoc() : ['total' => 0];
+            $total = (int) ($count_row['total'] ?? 0);
+            $total_pages = (int) ceil($total / $limit);
+            if ($total_pages > 1):
+            ?>
+            <div class="pages">
+                <?php for ($i = 1; $i <= $total_pages; $i++): ?>
+                    <a id="pages3" class="<?= $i === $page ? 'active' : '' ?>" href="?page=<?= $i ?>"><?= $i ?></a>
+                <?php endfor; ?>
+            </div>
+            <?php endif; ?>
         </section>
     </main>
     <script src="../assets/js/animations.js" defer></script>
+    <?php include "floating-chat-widget.php"; ?>
 </body>
 
 </html>

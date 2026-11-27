@@ -157,7 +157,7 @@ th {
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
-  padding: 0.65rem 1rem;
+  padding: 0.68rem 1.15rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--color-primary);
   background: var(--color-primary);
@@ -166,7 +166,7 @@ th {
   line-height: 1.2;
   cursor: pointer;
   text-decoration: none;
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  transition: all 0.2s ease-in-out;
 }
 
 :where(
@@ -190,6 +190,12 @@ th {
   border-color: var(--color-accent-hover);
   color: var(--text-inverse);
   transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(46, 90, 68, 0.2);
+}
+
+:where(button, input[type="submit"], input[type="button"], .button, .btn, [class*="btn-"], .submit1, .reportbutton, .updatebutton, .transbutton, .registerbutton, .loginbutton, .chatreport, .edit, .delete):active {
+  transform: translateY(0) scale(0.98);
+  box-shadow: 0 2px 6px rgba(46, 90, 68, 0.14);
 }
 
 :where(.btn-secondary, .btn-outline, .outline, .login, .secondary, [class*="secondary-button"], .page-btn) {
@@ -2548,7 +2554,7 @@ body:has(.profcontainer) > br {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0.65rem 1rem;
+  padding: 0.68rem 1.15rem;
   border-radius: 10px;
   border: 1px solid #2e5a44;
   background: #2e5a44;
@@ -2889,4 +2895,34 @@ body:has(.profcontainer) > br {
 .deleteprofile a {
   text-decoration: none;
   color: white;
+}
+
+/* Enhanced Button, Link & Interactive Card Transitions */
+a {
+  transition: all 0.2s ease-in-out;
+}
+
+.stat-card-interactive,
+.portal-card,
+.quick-btn,
+.dashboard-button,
+.landing-card,
+.service-card,
+.info-card {
+  transition: all 0.2s ease-in-out;
+}
+
+.stat-card-interactive:hover,
+.portal-card:hover,
+.landing-card:hover,
+.service-card:hover,
+.info-card:hover {
+  border-color: var(--color-accent);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(46, 90, 68, 0.12);
+}
+
+.stat-card-interactive:active,
+.portal-card:active {
+  transform: translateY(0) scale(0.99);
 }
